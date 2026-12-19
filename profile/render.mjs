@@ -325,7 +325,7 @@ class Card {
   }
   sampleBadge(xRight = this.w - 40, y = 56) {
     if (!this.sample) return;
-    const t = 'Sample data';
+    const t = 'DEMO / SAMPLE';
     const bw = t.length * 7.2 + 24;
     this.rect(xRight - bw, y - 17, bw, 24, { rx: 12, fill: 'none', stroke: this.p.border });
     this.text(xRight - bw / 2, y, t, { size: 12, fill: this.p.sub, anchor: 'middle' });
@@ -396,11 +396,78 @@ async function cardCss(chars, dur, extra) {
     `.pulseNode{transform-box:fill-box;transform-origin:center;animation:pulseNode 1800ms ease-in-out infinite}` +
     KEYFRAMES +
     extra +
-    `@media (prefers-reduced-motion:reduce){.sq,.fade,.drop,.flip,.pacMove,.jawTop,.jawBot,.nm,.cur,.pulseNode{animation:none!important}.pacMove{opacity:0!important}.nm{opacity:1!important}}`
+    `@media (prefers-reduced-motion:reduce){.sq,.fade,.drop,.flip,.pacMove,.jawTop,.jawBot,.nm,.pl,.cur,.pulseNode{animation:none!important}.pacMove{opacity:0!important}.nm{opacity:1!important}.pl{opacity:.7!important}}`
   );
 }
 
-// ---------- data ----------
+// ---------- data (real only; demo is opt-in with PROFILE_DEMO=1) ----------
+const DEMO = process.env.PROFILE_DEMO === '1';
+const fail = (msg) => {
+  throw new Error(msg);
+};
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+const ISO_TS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const CP_DATA_FILE = path.join(PROFILE, 'data', 'cp.json');
+function fmtStamp(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`;
+}
+function validateGithubData(d) {
+  if (!d || typeof d !== 'object') fail('github.json is not an object');
+  if (d.isSample !== false) fail('github.json holds sample data; run node profile/fetch.mjs with GITHUB_TOKEN');
+  if (!ISO_TS.test(String(d.fetchedAt))) fail('github.json: fetchedAt is invalid');
+  if (!d.stats) fail('github.json: stats missing');
+  for (const k of ['commits', 'prs', 'issues', 'stars', 'repos', 'followers']) {
+    if (!isNum(d.stats[k])) fail(`github.json: stats.${k} is invalid`);
+  }
+  if (!d.calendar || !Array.isArray(d.calendar.weeks) || !d.calendar.weeks.length) fail('github.json: calendar.weeks missing');
+  if (!isNum(d.calendar.total)) fail('github.json: calendar.total is invalid');
+  for (const week of d.calendar.weeks) {
+    for (const day of week) {
+      if (!DAY_RE.test(String(day.date)) || !isNum(day.count) || day.level < 0 || day.level > 4) fail('github.json: invalid calendar day');
+    }
+  }
+  if (!d.languages || typeof d.languages !== 'object') fail('github.json: languages missing');
+  let totalBytes = 0;
+  for (const [name, bytes] of Object.entries(d.languages)) {
+    if (!isNum(bytes)) fail(`github.json: language ${name} is invalid`);
+    totalBytes += bytes;
+  }
+  if (!(totalBytes > 0)) fail('github.json: no language bytes');
+  if (!Array.isArray(d.commits) || !d.commits.length) fail('github.json: commits missing');
+  for (const c of d.commits) {
+    if (!/^[0-9a-f]{7}$/.test(String(c.sha)) || !String(c.message || '').trim() || !ISO_TS.test(String(c.date))) {
+      fail('github.json: invalid commit entry');
+    }
+  }
+  if (!Array.isArray(d.projects) || !d.projects.length) fail('github.json: projects missing');
+  for (const p of d.projects) {
+    if (!String(p.name || '') || !/^https:\/\/github\.com\//.test(String(p.url || '')) || !isNum(p.stars)) {
+      fail('github.json: invalid project entry');
+    }
+  }
+  return d;
+}
+function validateCpData(d) {
+  if (!d || typeof d !== 'object') fail('cp.json is not an object');
+  if (d.isSample !== false) fail('cp.json holds sample data; run node profile/fetch.mjs');
+  if (!ISO_TS.test(String(d.fetchedAt))) fail('cp.json: fetchedAt is invalid');
+  for (const k of ['rating', 'maxRating', 'contests', 'solved']) {
+    if (!isNum(d[k])) fail(`cp.json: ${k} is invalid`);
+  }
+  if (!String(d.handle || '')) fail('cp.json: handle missing');
+  if (!Array.isArray(d.ratingHistory) || !Array.isArray(d.submissions)) fail('cp.json: history or submissions missing');
+  for (const h of d.ratingHistory) {
+    if (!isNum(h.rating) || typeof h.contest !== 'string') fail('cp.json: invalid rating history entry');
+  }
+  for (const s of d.submissions) {
+    if (!isNum(s.date) || typeof s.verdict !== 'string') fail('cp.json: invalid submission entry');
+  }
+  return d;
+}
 function sampleData() {
   const rand = mulberry32(20261219);
   const today = new Date();
@@ -429,50 +496,66 @@ function sampleData() {
   });
   const weeks = [];
   for (let w = 0; w < 53; w++) weeks.push(days.slice(w * 7, w * 7 + 7));
+  const now = new Date().toISOString();
   return {
     isSample: true,
+    fetchedAt: now,
     stats: { commits: 420, prs: 38, issues: 12, stars: 14, repos: 6, followers: 9 },
     languages: { Python: 42000, TypeScript: 24000, JavaScript: 18000, 'C++': 10000, HTML: 3000, CSS: 3000 },
     calendar: { total: days.reduce((s, d) => s + d.count, 0), weeks },
+    commits: [
+      { sha: '0000004', message: 'DEMO: sample commit, not a real commit', date: now },
+      { sha: '0000003', message: 'DEMO: sample commit, not a real commit', date: now },
+      { sha: '0000002', message: 'DEMO: sample commit, not a real commit', date: now },
+    ],
+    projects: (cfg.featuredRepos || []).map((name) => ({
+      name,
+      url: `https://github.com/${cfg.username}/${name}`,
+      description: 'DEMO: project description is loaded from GitHub by the workflow.',
+      language: 'Demo',
+      tags: ['demo'],
+      stars: 0,
+      demoUrl: '',
+      isSample: true,
+    })),
   };
 }
-
-function loadData() {
-  if (fs.existsSync(DATA_FILE)) {
-    try {
-      const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-      if (d && d.stats && d.calendar && d.languages) return { ...d, isSample: false };
-    } catch (e) {
-      console.warn('Could not read github.json, using sample data.');
-    }
-  }
-  return sampleData();
-}
-
-const CP_DATA_FILE = path.join(PROFILE, 'data', 'cp.json');
-
-function loadCpData() {
-  if (fs.existsSync(CP_DATA_FILE)) {
-    try {
-      const d = JSON.parse(fs.readFileSync(CP_DATA_FILE, 'utf8'));
-      if (d && typeof d.rating === 'number') return { ...d, isSample: false };
-    } catch (e) {
-      console.warn('Could not read cp.json.');
-    }
-  }
+function sampleCpData() {
   return {
     isSample: true,
-    handle: cfg.username,
+    handle: cfg.codeforcesHandle || 'demo',
     rating: 0,
     maxRating: 0,
-    rank: 'unrated',
-    maxRank: 'unrated',
+    rank: 'demo',
+    maxRank: 'demo',
     contests: 0,
     solved: 0,
     ratingHistory: [],
     submissions: [],
-    updated: '',
+    fetchedAt: new Date().toISOString(),
   };
+}
+function loadData() {
+  if (DEMO) return sampleData();
+  if (!fs.existsSync(DATA_FILE)) fail(`Missing ${path.relative(ROOT, DATA_FILE)}. Run "npm run fetch" with GITHUB_TOKEN, or set PROFILE_DEMO=1 for a local demo.`);
+  let d;
+  try {
+    d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+  } catch (e) {
+    fail(`Could not parse github.json: ${e.message}`);
+  }
+  return validateGithubData(d);
+}
+function loadCpData() {
+  if (DEMO) return sampleCpData();
+  if (!fs.existsSync(CP_DATA_FILE)) fail(`Missing ${path.relative(ROOT, CP_DATA_FILE)}. Run "npm run fetch" first, or set PROFILE_DEMO=1 for a local demo.`);
+  let d;
+  try {
+    d = JSON.parse(fs.readFileSync(CP_DATA_FILE, 'utf8'));
+  } catch (e) {
+    fail(`Could not parse cp.json: ${e.message}`);
+  }
+  return validateCpData(d);
 }
 
 function calendarStats(cal) {
@@ -623,13 +706,11 @@ function avatarCells(av, mode) {
 }
 
 // ---------- cards ----------
-const nameLetters = [...cfg.headerName.toUpperCase()].slice(0, 8).filter((ch) => GLYPHS[ch]);
-
 async function cardHeader(mode, av) {
   const W = 1280;
-  const H = 420;
+  const H = 520;
   const p = PAL[mode];
-  const c = new Card(W, H, mode, 10500, 'Header: my name and face drawn as contribution squares');
+  const c = new Card(W, H, mode, 12000, `Header: ${cfg.fullName} in pixel squares, eaten by Pac-Man`, { sample: DEMO });
 
   // Face grid: 40x40 rounded squares.
   const cells = avatarCells(av, mode);
@@ -658,193 +739,226 @@ async function cardHeader(mode, av) {
     `<path d="M${r(bx0)} ${r(by0 + bl)}V${r(by0)}H${r(bx0 + bl)} M${r(bx1 - bl)} ${r(by0)}H${r(bx1)}V${r(by0 + bl)} M${r(bx0)} ${r(by1 - bl)}V${r(by1)}H${r(bx0 + bl)} M${r(bx1 - bl)} ${r(by1)}H${r(bx1)}V${r(by1 - bl)}" fill="none" stroke="${p.secondary}" stroke-width="1.5" stroke-linecap="square" opacity="0.85"/>`
   );
 
-  // Name grid: 5x7 pixel letters centered inside a larger dot/square contribution field.
-  const nameCols = Math.max(1, nameLetters.length * 6 - 1);
-  const nameRows = 7;
-  const padCols = 5;
-  const padRows = 3;
-  const cols = nameCols + padCols * 2;
-  const rows = nameRows + padRows * 2;
+  // Full name, split into balanced lines. Never truncate: every character must have a glyph.
+  const lines = String(cfg.fullName || '').toUpperCase().split(/\s+/).filter(Boolean);
+  if (!lines.length) fail('config.json: fullName is empty');
+  for (const line of lines) {
+    for (const ch of line) if (!GLYPHS[ch]) fail(`config.json: fullName has an unsupported character "${ch}"`);
+  }
+  const LINE_GAP = 2;
+  const padCols = 3;
+  const padRows = 2;
+  const maxCols = Math.max(...lines.map((line) => line.length * 6 - 1));
+  const cols = maxCols + padCols * 2;
+  const rows = padRows * 2 + lines.length * 7 + (lines.length - 1) * LINE_GAP;
   const areaX = 400;
   const areaW = W - areaX - 40;
   const gap = 4;
-  const cellSize = 10;
+  let cellSize = 12;
+  while (cellSize > 6 && (cols * (cellSize + gap) - gap > areaW || rows * (cellSize + gap) - gap > 400)) cellSize--;
+  if (cols * (cellSize + gap) - gap > areaW) fail('Full name is too wide for the header');
   const gstep = cellSize + gap;
   const gridW = cols * gstep - gap;
-  const gridH = rows * gstep - gap;
   const gx0 = areaX + Math.round((areaW - gridW) / 2);
-  const gy0 = 76;
+  const gy0 = 58;
 
-  // Which grid cells belong to the centered name.
+  // Mark the letter cells of every line; lines are centered under each other.
   const isLetter = Array.from({ length: rows }, () => new Array(cols).fill(false));
-  for (let li = 0; li < nameLetters.length; li++) {
-    const glyph = GLYPHS[nameLetters[li]];
-    for (let row = 0; row < nameRows; row++) {
-      for (let gc = 0; gc < 5; gc++) {
-        if (glyph[row][gc]) isLetter[padRows + row][padCols + li * 6 + gc] = true;
+  const letterCells = [];
+  const lineRows = new Set();
+  lines.forEach((line, li) => {
+    const lineCols = line.length * 6 - 1;
+    const startCol = padCols + Math.floor((maxCols - lineCols) / 2);
+    const startRow = padRows + li * (7 + LINE_GAP);
+    for (let ry = 0; ry < 7; ry++) lineRows.add(startRow + ry);
+    for (let ci = 0; ci < line.length; ci++) {
+      const glyph = GLYPHS[line[ci]];
+      for (let ry = 0; ry < 7; ry++) {
+        for (let cx = 0; cx < 5; cx++) {
+          if (!glyph[ry][cx]) continue;
+          const row = startRow + ry;
+          const col = startCol + ci * 6 + cx;
+          isLetter[row][col] = true;
+          letterCells.push({ row, col });
+        }
       }
     }
-  }
+  });
+  if (!letterCells.length) fail('Header has no letter cells');
+  c.raw(`<desc>Full name: ${esc(lines.join(' '))}. ${letterCells.length} letter squares.</desc>`);
 
-  // Background contribution dots/squares underneath.
+  // Contribution field: a quiet square grid under everything; random squares only in the padding rows.
   const rand = mulberry32(7);
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      const v = rand();
-      const shade = v < 0.56 ? 0 : v < 0.8 ? 1 : mode === 'dark' ? 2 : 1;
-      c.sq(gx0 + col * gstep, gy0 + row * gstep, cellSize, p.ramp[shade], {
-        rx: 2.5,
-        d: 60 + col * 10 + row * 8,
-      });
+      let fill = p.empty;
+      if (!lineRows.has(row)) {
+        const v = rand();
+        fill = v < 0.62 ? p.ramp[0] : p.ramp[1];
+      }
+      c.sq(gx0 + col * gstep, gy0 + row * gstep, cellSize, fill, { rx: 2.5, cls: '' });
     }
   }
 
-  // Pac-Man sweeps row by row across the centered name, chomping every letter square!
-  const pacStart = 700; // ms: brief pause so the name reads first, then Pac-Man chomps in
+  // Pac-Man path: snake across both name lines. Line 1 ends on the right;
+  // line 2 starts on the right, so it reverses with no jump across the grid.
+  const pacStart = 900;
+  const colStepMs = 13;
+  const rowDropMs = 60;
+  const rowGapMs = 26;
   const sweepStartCol = padCols - 2;
-  const sweepEndCol = padCols + nameCols + 1;
-  const rowColsSpan = sweepEndCol - sweepStartCol;
-  const colStepMs = 20; // ms per horizontal cell (clear, readable chomp)
-  const rowDropMs = 80; // ms to drop down to the next row
-  const rowTimeMs = rowColsSpan * colStepMs;
-
-  // Build horizontal segments for the 7 name rows (even: left->right, odd: right->left).
-  const pct = (ms) => Math.max(0, Math.min(100, (ms / c.dur) * 100)).toFixed(2) + '%';
-  const pacSegs = [];
+  const sweepEndCol = padCols + maxCols + 2;
+  const segs = [];
+  const segByRow = new Map();
   let cursorT = pacStart;
-  for (let nr = 0; nr < nameRows; nr++) {
-    const row = padRows + nr;
-    const ltr = nr % 2 === 0;
-    const cStart = ltr ? sweepStartCol : sweepEndCol;
-    const cEnd = ltr ? sweepEndCol : sweepStartCol;
-    pacSegs.push({ row, ltr, cStart, cEnd, t0: cursorT, t1: cursorT + rowTimeMs });
-    cursorT += rowTimeMs + rowDropMs;
+  let ltr = true;
+  for (let li = 0; li < lines.length; li++) {
+    const startRow = padRows + li * (7 + LINE_GAP);
+    for (let nr = 0; nr < 7; nr++) {
+      const row = startRow + nr;
+      const cStart = ltr ? sweepStartCol : sweepEndCol;
+      const cEnd = ltr ? sweepEndCol : sweepStartCol;
+      const t0 = cursorT;
+      const t1 = t0 + (sweepEndCol - sweepStartCol) * colStepMs;
+      const seg = { row, ltr, cStart, cEnd, t0, t1 };
+      segs.push(seg);
+      segByRow.set(row, seg);
+      cursorT = t1 + (nr < 6 ? rowDropMs : li < lines.length - 1 ? (LINE_GAP + 1) * rowGapMs : 0);
+      ltr = !ltr;
+    }
   }
-  const eatEndT = cursorT;
-  const respawnStartT = eatEndT + 120;
+  const eatEndT = segs[segs.length - 1].t1;
+  const respawnStartT = eatEndT + 180;
+  const pct = (ms) => Math.max(0, Math.min(100, (ms / c.dur) * 100)).toFixed(3) + '%';
   const pacX = (col) => col * gstep + cellSize / 2;
   const pacY = (row) => row * gstep + cellSize / 2;
+  const maxStagger = (rows - 1 - padRows) * 8 + (cols - 1 - padCols) * 10;
+  if (respawnStartT + maxStagger + 260 > c.dur - 120) fail('Header animation timing overflows the loop');
 
-  // Pac-Man body position & horizontal facing keyframes.
+  // Pac-Man position and facing: moves row by row, drops to the next row, exits after the last row.
   const pmStops = [];
-  const firstS = pacSegs[0];
-  pmStops.push(`0%{transform:translate(${r(pacX(firstS.cStart - 2))}px,${r(pacY(firstS.row))}px) scaleX(1);opacity:0}`);
-  pmStops.push(`${pct(pacStart - 120)}{transform:translate(${r(pacX(firstS.cStart - 2))}px,${r(pacY(firstS.row))}px) scaleX(1);opacity:1}`);
-  pacSegs.forEach((seg, idx) => {
+  const first = segs[0];
+  const firstSx = first.ltr ? 1 : -1;
+  pmStops.push(`0%{transform:translate(${r(pacX(first.cStart))}px,${r(pacY(first.row))}px) scaleX(${firstSx});opacity:0}`);
+  pmStops.push(`${pct(pacStart - 140)}{transform:translate(${r(pacX(first.cStart))}px,${r(pacY(first.row))}px) scaleX(${firstSx});opacity:0}`);
+  pmStops.push(`${pct(pacStart - 10)}{transform:translate(${r(pacX(first.cStart))}px,${r(pacY(first.row))}px) scaleX(${firstSx});opacity:1}`);
+  segs.forEach((seg) => {
     const sx = seg.ltr ? 1 : -1;
     pmStops.push(`${pct(seg.t0)}{transform:translate(${r(pacX(seg.cStart))}px,${r(pacY(seg.row))}px) scaleX(${sx});opacity:1}`);
     pmStops.push(`${pct(seg.t1)}{transform:translate(${r(pacX(seg.cEnd))}px,${r(pacY(seg.row))}px) scaleX(${sx});opacity:1}`);
-    if (idx < pacSegs.length - 1) {
-      const next = pacSegs[idx + 1];
-      const nextSx = next.ltr ? 1 : -1;
-      pmStops.push(`${pct(next.t0 - 15)}{transform:translate(${r(pacX(seg.cEnd))}px,${r(pacY(next.row))}px) scaleX(${sx});opacity:1}`);
-      pmStops.push(`${pct(next.t0)}{transform:translate(${r(pacX(next.cStart))}px,${r(pacY(next.row))}px) scaleX(${nextSx});opacity:1}`);
-    }
   });
-  const lastS = pacSegs[pacSegs.length - 1];
-  const exitX = lastS.ltr ? pacX(lastS.cEnd + 3) : pacX(lastS.cEnd - 3);
-  pmStops.push(`${pct(eatEndT + 140)}{transform:translate(${r(exitX)}px,${r(pacY(lastS.row))}px) scaleX(${lastS.ltr ? 1 : -1});opacity:0}`);
-  pmStops.push(`100%{transform:translate(${r(exitX)}px,${r(pacY(lastS.row))}px) scaleX(${lastS.ltr ? 1 : -1});opacity:0}`);
-
-  const pacCss =
+  const last = segs[segs.length - 1];
+  const lsx = last.ltr ? 1 : -1;
+  const exitCol = last.ltr ? sweepEndCol + 3 : sweepStartCol - 3;
+  pmStops.push(`${pct(eatEndT + 110)}{transform:translate(${r(pacX(exitCol))}px,${r(pacY(last.row))}px) scaleX(${lsx});opacity:1}`);
+  pmStops.push(`${pct(eatEndT + 220)}{transform:translate(${r(pacX(exitCol))}px,${r(pacY(last.row))}px) scaleX(${lsx});opacity:0}`);
+  pmStops.push(`100%{transform:translate(${r(pacX(exitCol))}px,${r(pacY(last.row))}px) scaleX(${lsx});opacity:0}`);
+  c.extraCss +=
     `@keyframes pacMove{${pmStops.join('')}}` +
-    `.pacMove{animation:pacMove ${c.dur}ms linear infinite;opacity:0}` +
     `@keyframes jawTop{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-34deg)}}` +
     `@keyframes jawBot{0%,100%{transform:rotate(0deg)}50%{transform:rotate(34deg)}}` +
-    `.jawTop{transform-origin:0 0;animation:jawTop 210ms ease-in-out infinite}` +
-    `.jawBot{transform-origin:0 0;animation:jawBot 210ms ease-in-out infinite}`;
-  c.extraCss += pacCss;
+    `.pacMove{animation:pacMove ${c.dur}ms linear infinite;opacity:0}` +
+    `.jawTop{transform-origin:0 0;animation:jawTop 190ms ease-in-out infinite}` +
+    `.jawBot{transform-origin:0 0;animation:jawBot 190ms ease-in-out infinite}`;
 
-  // Name letter squares: start visible, get eaten when Pac-Man crosses them, then respawn!
-  let eatCss = '';
-  const eatenSq = [];
-  for (let nr = 0; nr < nameRows; nr++) {
-    const seg = pacSegs[nr];
-    const row = seg.row;
-    for (let col = padCols; col < padCols + nameCols; col++) {
-      if (!isLetter[row][col]) continue;
-      const distCols = Math.abs(col - seg.cStart);
-      const eatMs = seg.t0 + distCols * colStepMs;
-      const id = `e${row}c${col}`;
-      const respMs = respawnStartT + (col - padCols) * 18 + nr * 22;
-      eatCss +=
-        `@keyframes ${id}{` +
-        `0%{opacity:1;transform:scale(1)}` +
-        `${pct(Math.max(10, eatMs - 25))}{opacity:1;transform:scale(1)}` +
-        `${pct(eatMs)}{opacity:0;transform:scale(.15)}` +
-        `${pct(Math.min(9900, respMs))}{opacity:0;transform:scale(.15)}` +
-        `${pct(Math.min(10000, respMs + 140))}{opacity:1;transform:scale(1.12)}` +
-        `${pct(Math.min(10200, respMs + 240))}{opacity:1;transform:scale(1)}` +
-        `100%{opacity:1;transform:scale(1)}}` +
-        `.${id}{transform-box:fill-box;transform-origin:center;animation:${id} ${c.dur}ms linear infinite}`;
-      eatenSq.push({ row, col, id });
+  // Letter squares: visible, disappear exactly when Pac-Man reaches them, then respawn.
+  let keyCss = '';
+  for (const { row, col } of letterCells) {
+    const seg = segByRow.get(row);
+    if (!seg) fail('Header: letter row missing from the Pac-Man path');
+    const eatMs = seg.t0 + Math.abs(col - seg.cStart) * colStepMs;
+    const respMs = respawnStartT + (row - padRows) * 8 + Math.max(0, col - padCols) * 10;
+    const id = `e${row}c${col}`;
+    keyCss +=
+      `@keyframes ${id}{` +
+      `0%{opacity:1;transform:scale(1)}` +
+      `${pct(Math.max(1, eatMs - 24))}{opacity:1;transform:scale(1)}` +
+      `${pct(eatMs)}{opacity:0;transform:scale(.15)}` +
+      `${pct(respMs)}{opacity:0;transform:scale(.15)}` +
+      `${pct(respMs + 130)}{opacity:1;transform:scale(1.12)}` +
+      `${pct(respMs + 230)}{opacity:1;transform:scale(1)}` +
+      `100%{opacity:1;transform:scale(1)}}` +
+      `.${id}{transform-box:fill-box;transform-origin:center;animation:${id} ${c.dur}ms linear infinite}`;
+  }
+
+  // Pellets: small collectible dots on every empty cell of the path. They vanish when Pac-Man passes.
+  let pelletSvg = '';
+  for (const seg of segs) {
+    for (let col = sweepStartCol; col <= sweepEndCol; col++) {
+      if (col < 0 || col >= cols || isLetter[seg.row][col]) continue;
+      const eatMs = seg.t0 + Math.abs(col - seg.cStart) * colStepMs;
+      const respMs = respawnStartT + (seg.row - padRows) * 8 + Math.max(0, col - padCols) * 10;
+      const id = `p${seg.row}c${col}`;
+      keyCss +=
+        `@keyframes ${id}{0%{opacity:.7}${pct(Math.max(1, eatMs - 10))}{opacity:.7}${pct(eatMs)}{opacity:0}${pct(respMs)}{opacity:0}${pct(respMs + 140)}{opacity:.7}100%{opacity:.7}}` +
+        `.${id}{animation:${id} ${c.dur}ms linear infinite}`;
+      pelletSvg += `<circle class="pl ${id}" cx="${r(gx0 + col * gstep + cellSize / 2)}" cy="${r(gy0 + seg.row * gstep + cellSize / 2)}" r="${r(cellSize * 0.18)}" fill="${p.secondary}" opacity="0.7"/>`;
     }
   }
-  c.extraCss += eatCss;
+  c.extraCss += keyCss;
 
-  // Soft Dried Rose phosphor glow behind the lit name and Pac-Man.
+  // Soft Dried Rose phosphor glow behind the name, pellets and Pac-Man.
   c.defs.push(
-    `<filter id="nameGlow" x="-15%" y="-40%" width="130%" height="180%"><feGaussianBlur stdDeviation="2.6" result="b"/><feComponentTransfer in="b" result="bb"><feFuncA type="linear" slope="0.85"/></feComponentTransfer><feMerge><feMergeNode in="bb"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`
+    `<filter id="nameGlow" x="-15%" y="-40%" width="130%" height="180%"><feGaussianBlur stdDeviation="2.4" result="b"/><feComponentTransfer in="b" result="bb"><feFuncA type="linear" slope="0.8"/></feComponentTransfer><feMerge><feMergeNode in="bb"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`
   );
   c.open('filter="url(#nameGlow)"');
-
-  // Subtle decorative arcade pellets in the top & bottom corridors around the centered name.
-  [6, 14, 22, 30, 38].forEach((pc, pi) => {
-    [1, rows - 2].forEach((pr, ri) => {
-      const cx = gx0 + pc * gstep + cellSize / 2;
-      const cy = gy0 + pr * gstep + cellSize / 2;
-      c.raw(`<circle class="pulseNode" style="animation-delay:${(pi * 240 + ri * 400)}ms" cx="${r(cx)}" cy="${r(cy)}" r="2.6" fill="${p.secondary}"/>`);
-    });
-  });
-
-  // Lit name squares that Pac-Man eats row by row and then respawn.
+  // Lit name squares.
   const nameColor = p.ramp[4];
-  eatenSq.forEach(({ row, col, id }) => {
+  for (const { row, col } of letterCells) {
     c.raw(
-      `<rect class="nm ${id}" x="${r(gx0 + col * gstep)}" y="${r(gy0 + row * gstep)}" width="${cellSize}" height="${cellSize}" rx="2.5" fill="${nameColor}"/>`
+      `<rect class="nm e${row}c${col}" x="${r(gx0 + col * gstep)}" y="${r(gy0 + row * gstep)}" width="${cellSize}" height="${cellSize}" rx="2.5" fill="${nameColor}"/>`
     );
-  });
+  }
+  c.raw(pelletSvg);
 
-  // Draw Pac-Man inside the grid coordinate space with animated upper/lower jaws!
-  const pr = 10.5;
+  // Pac-Man inside the grid coordinate space: two animated jaws and a visible eye.
+  const pr = r(cellSize * 0.82);
   const pacFill = mode === 'dark' ? '#F2E7E2' : '#4E2F2A';
   const eyeFill = p.bg;
   c.open(`transform="translate(${gx0},${gy0})"`);
-  c.open('class="pacMove"');
-  // Upper semicircle jaw + eye
-  c.raw(`<g class="jawTop"><path d="M-${pr} 0 A${pr} ${pr} 0 0 1 ${pr} 0 L0 0 Z" fill="${pacFill}"/><circle cx="2.5" cy="-4.6" r="1.7" fill="${eyeFill}"/></g>`);
-  // Lower semicircle jaw
+  c.open('class="pacMove" transform="translate(-999,-999)"');
+  c.raw(`<g class="jawTop"><path d="M-${pr} 0 A${pr} ${pr} 0 0 1 ${pr} 0 L0 0 Z" fill="${pacFill}"/><circle cx="${r(pr * 0.27)}" cy="${r(-pr * 0.46)}" r="${r(pr * 0.17)}" fill="${eyeFill}"/></g>`);
   c.raw(`<g class="jawBot"><path d="M${pr} 0 A${pr} ${pr} 0 0 1 -${pr} 0 L0 0 Z" fill="${pacFill}"/></g>`);
   c.close();
   c.close();
   c.close();
 
-  // Role and location aligned with the centered name, plus a blinking terminal cursor.
-  const textX = gx0 + padCols * gstep;
-  c.text(textX, 296, [
+  // Role and location centered under the name grid.
+  const centerX = areaX + areaW / 2;
+  c.text(centerX, 444, [
     { t: cfg.role },
     { t: ' _', fill: p.accent, cls: 'cur' },
-  ], { size: 20, fill: p.sub, cls: 'fade', d: 700 });
-  c.sq(textX + 1, 316, 10, p.accent, { rx: 2, cls: 'fade', d: 700 });
-  c.text(textX + 20, 327, cfg.location, { size: 16, fill: p.sub, cls: 'fade', d: 700 });
+  ], { size: 21, fill: p.sub, anchor: 'middle', cls: 'fade', d: 700 });
+  c.text(centerX, 482, cfg.location, { size: 16, fill: p.sub, anchor: 'middle', cls: 'fade', d: 800 });
 
   return c.build();
 }
 
-async function cardAbout(mode) {
+async function cardAbout(data, mode) {
   const W = 1280;
   const H = 320;
   const p = PAL[mode];
-  const commits = cfg.about.slice(0, 5);
-  const c = new Card(W, H, mode, 10500, 'About me as a git log with a branch line');
+  const c = new Card(W, H, mode, 10500, 'About me as my real recent git commits', { sample: data.isSample });
   c.title('about');
-  c.text(44, 98, [
-    { t: '$ git log --graph --oneline --decorate' },
+  c.sampleBadge();
+  const commits = (data.commits || []).slice(0, 5);
+  if (!commits.length) {
+    // Manual fallback when a genuine commit feed is not available.
+    c.text(44, 100, 'CURRENTLY WORKING ON (manually maintained)', { size: 15, weight: 700, fill: p.sub, cls: 'fade', d: 100 });
+    (cfg.currentlyWorkingOn || []).slice(0, 4).forEach((item, i) => {
+      const y = 146 + i * 42;
+      c.sq(48, y - 12, 9, p.accent, { rx: 2, cls: 'sq', d: 180 + i * 140 });
+      c.text(76, y, item, { size: 17, fill: p.text, cls: 'fade', d: 200 + i * 140 });
+    });
+    return c.build();
+  }
+  c.text(44, 100, [
+    { t: '$ git log --graph --oneline -5' },
     { t: ' _', fill: p.accent, cls: 'cur' },
   ], { size: 17, fill: p.sub, cls: 'fade', d: 100 });
 
-  const startY = 138;
-  const rowH = 44;
+  const startY = 144;
+  const rowH = 42;
   const lastY = startY + (commits.length - 1) * rowH;
   const nodeX = 54;
   // Branch line: a column of small squares drawing down.
@@ -855,13 +969,15 @@ async function cardAbout(mode) {
   commits.forEach((commit, i) => {
     const y = startY + i * rowH;
     const d = 240 + i * 150;
-    c.sq(nodeX - 6, y - 7, 12, p.accent, { rx: 3, cls: commit.head ? 'sq pulseNode' : 'sq', d });
-    const date = String(commit.date || '');
-    c.text(84, y + 1, shortHash(commit.message + date), { size: 17, weight: 700, fill: p.accent, cls: 'fade', d });
-    const msg = [{ t: commit.message }];
-    if (commit.head) msg.push({ t: ' (HEAD -> main)', fill: p.sub });
+    const isHead = i === 0;
+    c.sq(nodeX - 6, y - 7, 12, p.accent, { rx: 3, cls: isHead ? 'sq pulseNode' : 'sq', d });
+    c.text(84, y + 1, String(commit.sha).slice(0, 7), { size: 17, weight: 700, fill: p.accent, cls: 'fade', d });
+    const fullMsg = String(commit.message || '');
+    const msg = [{ t: fullMsg.length > 80 ? fullMsg.slice(0, 78) + '..' : fullMsg }];
+    if (isHead) msg.push({ t: ' (HEAD -> main)', fill: p.sub });
     c.text(196, y + 1, msg, { size: 17, fill: p.text, cls: 'fade', d: d + 30 });
-    c.text(1240, y + 1, date, { size: 15, fill: p.sub, anchor: 'end', cls: 'fade', d: d + 30 });
+    const date = String(commit.date || '');
+    c.text(1240, y + 1, date.slice(0, 10), { size: 15, fill: p.sub, anchor: 'end', cls: 'fade', d: d + 30 });
   });
   return c.build();
 }
@@ -870,11 +986,12 @@ async function cardCp(cp, mode) {
   const W = 1280;
   const H = 370;
   const p = PAL[mode];
-  const c = new Card(W, H, mode, 11500, 'Competitive programming stats fetched from cpp-journey', { sample: cp.isSample });
+  const c = new Card(W, H, mode, 11500, 'Competitive programming stats from the Codeforces API and cpp-journey', { sample: cp.isSample });
   c.title('cp stats');
-  c.text(146, 56, `codeforces @${cp.handle || cfg.username} · cpp-journey`, { size: 13, fill: p.sub });
-  if (!cp.isSample && cp.updated) {
-    const ut = `Updated ${cp.updated}`;
+  c.sampleBadge();
+  c.text(146, 56, `codeforces @${cp.handle || cfg.codeforcesHandle} · source: ${cp.source || 'Codeforces API'} · ${cp.pipeline || 'cpp-journey'}`, { size: 12, fill: p.sub });
+  if (!cp.isSample) {
+    const ut = `Updated ${fmtStamp(cp.fetchedAt)}`;
     const bw = ut.length * 7.2 + 24;
     c.rect(W - 40 - bw, 39, bw, 24, { rx: 12, fill: 'none', stroke: p.border });
     c.text(W - 40 - bw / 2, 56, ut, { size: 12, fill: p.sub, anchor: 'middle' });
@@ -887,7 +1004,7 @@ async function cardCp(cp, mode) {
   const kpis = [
     { label: 'rating', value: String(cp.rating ?? 0), sub: cp.rank || 'unrated', hi: true },
     { label: 'max rating', value: String(cp.maxRating ?? 0), sub: `max: ${cp.maxRank || 'unrated'}` },
-    { label: 'solved', value: String(cp.solved ?? 0), sub: 'Codeforces + CSES' },
+    { label: 'solved', value: String(cp.solved ?? 0), sub: 'Codeforces only' },
     { label: 'contests', value: String(cp.contests ?? 0), sub: lastDeltaStr },
   ];
   const kw = 286;
@@ -958,7 +1075,7 @@ async function cardCp(cp, mode) {
       c.text(pt.x, py1 + 18, shortName, { size: 10, fill: p.sub, anchor: 'middle', cls: 'fade', d: d + 40 });
     });
   } else {
-    c.text(gx + gw / 2, gy + gh / 2 + 6, 'Run npm run fetch to load contest history', {
+    c.text(gx + gw / 2, gy + gh / 2 + 6, 'No rated contests yet', {
       size: 13,
       fill: p.sub,
       anchor: 'middle',
@@ -1005,28 +1122,29 @@ async function cardCp(cp, mode) {
 
 async function cardStats(data, mode) {
   const W = 630;
-  const H = 360;
+  const H = 380;
   const p = PAL[mode];
-  const c = new Card(W, H, mode, 11000, 'GitHub stats: commits, pull requests, issues, stars and repos as towers of blocks', {
+  const c = new Card(W, H, mode, 11000, 'GitHub stats as towers of blocks: commits, pull requests, issues, stars, repos and followers', {
     sample: data.isSample,
   });
   c.title('stats');
   c.sampleBadge();
   const items = [
-    { label: 'commits', value: data.stats.commits },
-    { label: 'PRs', value: data.stats.prs },
-    { label: 'issues', value: data.stats.issues },
-    { label: 'stars', value: data.stats.stars },
-    { label: 'repos', value: data.stats.repos },
+    { label: 'commits', value: data.stats.commits, period: 'past 12 months' },
+    { label: 'PRs', value: data.stats.prs, period: 'past 12 months' },
+    { label: 'issues', value: data.stats.issues, period: 'past 12 months' },
+    { label: 'stars', value: data.stats.stars, period: 'all time' },
+    { label: 'repos', value: data.stats.repos, period: 'all time' },
+    { label: 'followers', value: data.stats.followers, period: 'all time' },
   ];
-  const baselineY = 296;
+  const baselineY = 282;
   const innerX = 40;
   const innerW = W - 80;
-  const stepX = innerW / 5;
-  const towerW = 64;
+  const stepX = innerW / items.length;
+  const towerW = 58;
   const blockH = 11;
   const blockStep = 14;
-  const hMax = 168;
+  const hMax = 156;
   const maxV = Math.max(1, ...items.map((it) => it.value || 0));
   c.rect(innerX, baselineY, innerW, 2, { rx: 1, fill: p.border });
   items.forEach((it, i) => {
@@ -1047,16 +1165,18 @@ async function cardStats(data, mode) {
     }
     const numY = baselineY - (n > 0 ? n * blockStep : 0) - 12;
     c.text(cx, numY, String(v), { size: 22, weight: 700, fill: p.text, anchor: 'middle', cls: 'fade', d: 260 + i * 70 + n * 36 });
-    c.text(cx, 326, it.label, { size: 13, fill: p.sub, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
+    c.text(cx, 317, it.label, { size: 13, fill: p.text, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
+    c.text(cx, 334, it.period, { size: 10, fill: p.sub, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
   });
+  c.text(40, 364, `Source: GitHub GraphQL · Updated ${fmtStamp(data.fetchedAt)}`, { size: 10, fill: p.sub, cls: 'fade', d: 500 });
   return c.build();
 }
 
 async function cardLanguages(data, mode) {
   const W = 630;
-  const H = 360;
+  const H = 380;
   const p = PAL[mode];
-  const c = new Card(W, H, mode, 12000, 'Languages: 100 squares, each one is 1 percent of my code', {
+  const c = new Card(W, H, mode, 12000, 'Languages: 100 squares, each one is 1 percent of my GitHub language bytes', {
     sample: data.isSample,
   });
   c.title('languages');
@@ -1085,6 +1205,7 @@ async function cardLanguages(data, mode) {
     c.text(legendX + 22, y, name, { size: 14, fill: p.text, cls: 'fade', d });
     c.text(594, y, s.pct + '%', { size: 14, weight: 700, fill: p.sub, anchor: 'end', cls: 'fade', d });
   });
+  c.text(40, 364, `Share of GitHub language bytes (public non-fork repos) · Updated ${fmtStamp(data.fetchedAt)}`, { size: 10, fill: p.sub, cls: 'fade', d: 500 });
   return c.build();
 }
 
@@ -1140,7 +1261,7 @@ async function cardStreak(data, mode) {
   const px = 920;
   const streakDelay = 1000 + si * 65;
   const fadeIn = (x, y, str, o) => c.text(x, y, str, { cls: 'fade', ...o });
-  fadeIn(px, 100, 'total contributions', { size: 13, fill: p.sub, d: 400 });
+  fadeIn(px, 100, 'total contributions (12 mo)', { size: 13, fill: p.sub, d: 400 });
   fadeIn(px, 136, String(st.total), { size: 32, weight: 700, fill: p.text, d: 400 });
   c.rect(px, 152, 320, 1, { fill: p.border });
 
@@ -1172,6 +1293,7 @@ async function cardStreak(data, mode) {
     st.longest.start && st.longest.end ? `${fmtShort(st.longest.start)} - ${fmtShort(st.longest.end)}` : '-',
     { size: 12, fill: p.sub, d: streakDelay }
   );
+  c.text(40, 346, `Source: GitHub contribution calendar (past 12 months) · Updated ${fmtStamp(data.fetchedAt)}`, { size: 10, fill: p.sub, cls: 'fade', d: 500 });
   return c.build();
 }
 
@@ -1184,7 +1306,7 @@ async function cardProjectsHeading(mode) {
   c.sq(60, 41, 14, p.ramp[3], { rx: 3, cls: '' });
   c.sq(80, 41, 14, p.ramp[2], { rx: 3, cls: '' });
   c.text(112, 58, 'projects', { size: 26, weight: 700, fill: p.text, cls: 'fade', d: 100 });
-  const n = cfg.projects.length;
+  const n = (cfg.featuredRepos || []).length;
   c.text(1240, 56, `${n} repositor${n === 1 ? 'y' : 'ies'}`, { size: 14, fill: p.sub, anchor: 'end', cls: 'fade', d: 200 });
   return c.build();
 }
@@ -1214,30 +1336,38 @@ async function cardProject(proj, index, mode) {
   const W = 630;
   const H = 176;
   const p = PAL[mode];
-  const c = new Card(W, H, mode, 11000, `Project: ${proj.name}, ${proj.language}`);
+  const c = new Card(W, H, mode, 11000, `Project: ${proj.name}`, { sample: Boolean(proj.isSample) });
   const base = 160 + index * 120;
-  c.text(36, 58, proj.name, { size: 24, weight: 700, fill: p.text, cls: 'fade', d: base });
-  const lang = proj.language || '';
-  if (lang) {
-    const lw = lang.length * 8.4;
-    c.text(594, 56, lang, { size: 14, fill: p.sub, anchor: 'end', cls: 'fade', d: base + 40 });
-    c.sq(594 - lw - 20, 45, 11, styleColor(lang, mode), { rx: 3, cls: 'fade', d: base + 40 });
+  c.sampleBadge(594, 32);
+  c.text(36, 60, proj.name, { size: 24, weight: 700, fill: p.text, cls: 'fade', d: base });
+  const meta = [proj.language, `${proj.stars} stars`].filter(Boolean).join(' · ');
+  const mw = meta.length * 7.6;
+  c.text(594, 58, meta, { size: 13, fill: p.sub, anchor: 'end', cls: 'fade', d: base + 40 });
+  if (proj.language) {
+    c.sq(594 - mw - 16, 48, 10, styleColor(proj.language, mode), { rx: 3, cls: 'fade', d: base + 40 });
   }
-  const lines = wrapText(proj.description || '', 64, 2);
+  const description = proj.description || 'No description on GitHub yet.';
+  const lines = wrapText(description, 68, 2);
   lines.forEach((line, i) => {
     c.text(36, 96 + i * 23, line, { size: 14, fill: p.sub, cls: 'fade', d: base + 70 });
   });
   let x = 36;
-  const tags = (proj.tags || []).slice(0, 4);
+  const tags = (proj.tags || []).slice(0, 3);
   tags.forEach((tag, i) => {
     const tw = tag.length * 7.3 + 22;
-    if (x + tw > 594) return;
+    if (x + tw > 510) return;
     c.open(`class="fade" style="--d:${base + 130 + i * 50}ms"`);
     c.rect(x, 138, tw, 24, { rx: 12, fill: p.tile, stroke: p.border });
     c.text(x + 11, 155, tag, { size: 12, fill: p.sub });
     c.close();
     x += tw + 8;
   });
+  if (proj.demoUrl && x + 62 <= 594) {
+    c.open(`class="fade" style="--d:${base + 290}ms"`);
+    c.rect(x, 138, 58, 24, { rx: 12, fill: 'none', stroke: p.accent });
+    c.text(x + 11, 155, 'demo', { size: 12, weight: 700, fill: p.accent });
+    c.close();
+  }
   return c.build();
 }
 
@@ -1301,6 +1431,47 @@ async function cardFooter(mode) {
   return c.build();
 }
 
+async function cardStack(mode) {
+  const W = 1280;
+  const p = PAL[mode];
+  const cols = 8;
+  const tileW = 136;
+  const tileH = 104;
+  const gapX = 16;
+  const gapY = 16;
+  const sections = [
+    { label: 'used in projects', items: (cfg.stack?.used || []).slice(0, 16) },
+    { label: 'currently learning', items: (cfg.stack?.learning || []).slice(0, 16) },
+  ].filter((s) => s.items.length);
+  let H = 84;
+  for (const sec of sections) H += 26 + Math.ceil(sec.items.length / cols) * (tileH + gapY) + 8;
+  H += 10;
+  const c = new Card(W, H, mode, 12000, 'Tech stack: technologies used in projects and currently learning', { sample: DEMO });
+  c.title('stack');
+  c.sampleBadge();
+  c.extraCss += `.tile:hover .ic{color:${p.iconHover}}`;
+  let y = 84;
+  let ti = 0;
+  for (const sec of sections) {
+    c.text(40, y + 14, sec.label, { size: 13, weight: 700, fill: p.sub, cls: 'fade', d: 100 + ti * 30 });
+    y += 26;
+    sec.items.forEach((tool, i) => {
+      const x = 40 + (i % cols) * (tileW + gapX);
+      const ty = y + Math.floor(i / cols) * (tileH + gapY);
+      c.open(`class="flip tile" style="--d:${120 + ti * 130}ms"`);
+      c.rect(x, ty, tileW, tileH, { rx: 16, fill: p.tile, stroke: p.border });
+      const iconKey = STACK_ICONS[tool];
+      const size = 36;
+      c.icon(iconKey, tool, x + (tileW - size) / 2, ty + 16, size, p.icon);
+      c.text(x + tileW / 2, ty + 84, tool, { size: 12, fill: p.text, anchor: 'middle' });
+      c.close();
+      ti++;
+    });
+    y += Math.ceil(sec.items.length / cols) * (tileH + gapY) + 8;
+  }
+  return c.build();
+}
+
 // ---------- README and preview ----------
 const SLUG = {
   header: 'Header: my name and face in squares',
@@ -1325,37 +1496,64 @@ function picture(name, alt, width) {
   );
 }
 
-function buildReadme(fileCards) {
-  const full = (name) => `<p align="center">${picture(name, SLUG[name] || name, '100%')}</p>`;
-  const pair = (name, alt) => picture(name, alt, '49%');
-  const lines = [];
+function buildReadme(data) {
   const cpRepo = cfg.cpRepo || `${cfg.username}/cpp-journey`;
-  lines.push(full('header'), '', full('about'), '', `<p align="center"><a href="https://github.com/${esc(cpRepo)}">${picture('cp', SLUG.cp, '100%')}</a></p>`, '');
-  lines.push(
-    `<p align="center">${pair('stats', SLUG.stats)}${pair('languages', SLUG.languages)}</p>`,
-    ''
+  const used = cfg.stack?.used || [];
+  const learning = cfg.stack?.learning || [];
+  const lines = [];
+  const p = (html) => lines.push(`<p align="center">${html}</p>`, '');
+  const h = (text) => lines.push(`### ${text}`, '');
+  lines.push(`## ${cfg.fullName}`, '');
+  p(
+    picture(
+      'header',
+      `${cfg.fullName}: my full name ${String(cfg.fullName).toUpperCase()} in pixel squares, eaten by Pac-Man, next to my face in a 40x40 square grid`,
+      '100%'
+    )
   );
-  lines.push(full('streak'), '', full('projects-heading'), '');
-  const projHtml = [];
-  cfg.projects.slice(0, 4).forEach((proj, i) => {
-    const alt = `${proj.name}: ${proj.description}`;
-    projHtml.push(`<a href="${esc(proj.url)}">${picture(`project-${i + 1}`, alt, '49%')}</a>`);
+  h('About me');
+  lines.push(`${cfg.intro.who} ${cfg.intro.builds}`, '');
+  lines.push(`**Currently exploring:** ${cfg.intro.exploring}`, '');
+  h('Stack');
+  lines.push(`- **Used in projects:** ${used.join(', ')}`);
+  lines.push(`- **Currently learning:** ${learning.join(', ')}`, '');
+  p(picture('stack', 'Tech stack tiles: technologies used in projects and technologies currently being learned', '100%'));
+  h('Recent commits');
+  p(picture('about', 'Recent real git commits from my profile repository with short SHA, message, date and HEAD marker', '100%'));
+  h('Competitive programming');
+  p(
+    `<a href="https://github.com/${esc(cpRepo)}">${picture('cp', 'Codeforces stats from cpp-journey: rating, maximum rating, solved count, contests and recent verdicts', '100%')}</a>`
+  );
+  h('GitHub activity');
+  p(
+    `${picture('stats', 'GitHub stats as towers of blocks: commits, pull requests and issues for the past 12 months, plus all-time stars, repos and followers', '49%')}${picture('languages', 'Languages: 100 squares, each square is 1% of the language bytes in my public repositories', '49%')}`
+  );
+  p(picture('streak', 'My GitHub contributions for the past 12 months with the longest and current streak', '100%'));
+  h('Featured projects');
+  p(picture('projects-heading', `Featured projects (${data.projects.length} repositories)`, '100%'));
+  const projHtml = data.projects.slice(0, 4).map((proj, i) => {
+    const alt = `${proj.name}: ${proj.description || 'project on GitHub'} (${proj.language || 'code'}, ${proj.stars} stars)`;
+    return `<a href="${esc(proj.url)}">${picture(`project-${i + 1}`, alt, '49%')}</a>`;
   });
-  for (let i = 0; i < projHtml.length; i += 2) {
-    lines.push(`<p align="center">${projHtml.slice(i, i + 2).join('')}</p>`, '');
+  for (let i = 0; i < projHtml.length; i += 2) p(projHtml.slice(i, i + 2).join(''));
+  for (const proj of data.projects.slice(0, 4)) {
+    const desc = proj.description || 'No description on GitHub yet.';
+    const meta = [proj.language, `${proj.stars} stars`].filter(Boolean).join(' · ');
+    const demo = proj.demoUrl ? ` · [live demo](${proj.demoUrl})` : '';
+    lines.push(`- **[${proj.name}](${proj.url})** — ${desc} (${meta})${demo}`);
   }
+  lines.push('');
+  h('Connect');
   const links = linkList();
   if (links.length) {
-    const html = links
-      .map((l, i) => `<a href="${esc(l.url)}">${picture(`link-${l.key}`, `Connect on ${l.label}`, '23%')}</a>`)
-      .join('');
-    lines.push(`<p align="center">${html}</p>`, '');
+    p(links.map((l) => `<a href="${esc(l.url)}">${picture(`link-${l.key}`, `Connect on ${l.label}`, '23%')}</a>`).join(''));
+    lines.push(links.map((l) => `[${l.label}](${l.url})`).join(' · '), '');
   }
-  lines.push(full('footer'), '');
+  p(picture('footer', 'git push origin main, a progress bar of squares, then Everything up-to-date', '100%'));
   return lines.join('\n');
 }
 
-function buildPreview(files) {
+function buildPreview(files, data) {
   const dark = files.map((f) => `<img src="profile/cards/${f}-dark.svg" alt="${esc(f)}" class="img-${f.split('-')[0]}">`).join('\n');
   const light = files.map((f) => `<img src="profile/cards/${f}-light.svg" alt="${esc(f)}" class="img-${f.split('-')[0]}">`).join('\n');
   const css = `
@@ -1383,7 +1581,7 @@ body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;backgrou
   // Build the rows in the same layout as README, with explicit mode images.
   const img = (name, mode) => `<img src="profile/cards/${name}-${mode}.svg" alt="${esc(SLUG[name] || name)}">`;
   const projImg = (i, mode) =>
-    `<a href="${esc(cfg.projects[i].url)}">${img(`project-${i + 1}`, mode)}</a>`;
+    `<a href="${esc(data.projects[i].url)}">${img(`project-${i + 1}`, mode)}</a>`;
   const links = linkList();
   const previewRow = (mode) => {
     const parts = [];
@@ -1393,8 +1591,9 @@ body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;backgrou
     parts.push(`<a href="https://github.com/${esc(cpRepo)}" style="width:100%">${img('cp', mode)}</a>`);
     parts.push(`<div class="row">${img('stats', mode)}${img('languages', mode)}</div>`);
     parts.push(img('streak', mode));
+    parts.push(img('stack', mode));
     parts.push(img('projects-heading', mode));
-    const projs = cfg.projects.slice(0, 4);
+    const projs = data.projects.slice(0, 4);
     for (let i = 0; i < projs.length; i += 2) {
       parts.push(`<div class="row">${projImg(i, mode)}${i + 1 < projs.length ? projImg(i + 1, mode) : ''}</div>`);
     }
@@ -1465,13 +1664,14 @@ async function main() {
 
   const defs = [
     { name: 'header', make: (mode) => cardHeader(mode, av) },
-    { name: 'about', make: (mode) => cardAbout(mode) },
+    { name: 'about', make: (mode) => cardAbout(data, mode) },
     { name: 'cp', make: (mode) => cardCp(cp, mode) },
     { name: 'stats', make: (mode) => cardStats(data, mode) },
     { name: 'languages', make: (mode) => cardLanguages(data, mode) },
     { name: 'streak', make: (mode) => cardStreak(data, mode) },
+    { name: 'stack', make: (mode) => cardStack(mode) },
     { name: 'projects-heading', make: (mode) => cardProjectsHeading(mode) },
-    ...cfg.projects.slice(0, 4).map((proj, i) => ({ name: `project-${i + 1}`, make: (mode) => cardProject(proj, i, mode) })),
+    ...data.projects.slice(0, 4).map((proj, i) => ({ name: `project-${i + 1}`, make: (mode) => cardProject(proj, i, mode) })),
     ...linkList().map((link, i) => ({ name: `link-${link.key}`, make: (mode) => cardLink(link, i, mode) })),
     { name: 'footer', make: (mode) => cardFooter(mode) },
   ];
@@ -1493,13 +1693,17 @@ async function main() {
     if (existing.endsWith('.svg') && !valid.has(existing)) fs.unlinkSync(path.join(CARDS_DIR, existing));
   }
 
-  const readme = buildReadme(files);
+  const readme = buildReadme(data);
   fs.writeFileSync(path.join(ROOT, 'README.md'), readme);
-  fs.writeFileSync(path.join(ROOT, 'preview.html'), buildPreview(files));
+  fs.writeFileSync(path.join(ROOT, 'preview.html'), buildPreview(files, data));
   console.log('');
   console.log(`Wrote README.md (${files.length} card types, light + dark)`);
   console.log(`Wrote preview.html`);
-  console.log(data.isSample ? 'Cards use SAMPLE data. Run with GITHUB_TOKEN to use your real numbers.' : 'Cards use real GitHub data.');
+  console.log(
+    data.isSample
+      ? 'Cards use DEMO data (PROFILE_DEMO=1). Do not commit this output as real statistics.'
+      : `Cards use real GitHub + Codeforces data (GitHub fetched ${data.fetchedAt}, CP fetched ${cp.fetchedAt}).`
+  );
 }
 
 main().catch((err) => {
