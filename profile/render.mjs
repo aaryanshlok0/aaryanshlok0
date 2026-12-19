@@ -248,6 +248,8 @@ const KEYFRAMES = `
 @keyframes flip{0%{opacity:0;transform:perspective(320px) rotateY(90deg)}5%{opacity:1;transform:perspective(320px) rotateY(0deg)}86%{opacity:1;transform:perspective(320px) rotateY(0deg)}92%{opacity:0;transform:perspective(320px) rotateY(-90deg)}100%{opacity:0;transform:perspective(320px) rotateY(-90deg)}}
 @keyframes blink{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
 @keyframes pulseNode{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.22);opacity:.82}}
+@keyframes edgeGlow{0%,100%{opacity:.14}50%{opacity:.34}}
+@keyframes waveShimmer{0%,100%{opacity:0}45%{opacity:.24}55%{opacity:.24}}
 `;
 
 class Card {
@@ -325,6 +327,7 @@ class Card {
           const ta = [];
           if (s.fill) ta.push(`fill="${s.fill}"`);
           if (s.weight) ta.push(`font-weight="${s.weight}"`);
+          if (s.cls) ta.push(`class="${s.cls}"`);
           return `<tspan${ta.length ? ' ' + ta.join(' ') : ''}>${esc(s.t)}</tspan>`;
         })
         .join('');
@@ -339,7 +342,7 @@ class Card {
     this.text(xRight - bw / 2, y, t, { size: 12, fill: this.p.sub, anchor: 'middle' });
   }
   title(label) {
-    this.sq(40, 43, 12, this.p.accent, { rx: 3, cls: '' });
+    this.sq(40, 43, 12, this.p.accent, { rx: 3, cls: 'pulseNode', d: 0 });
     this.text(62, 56, label, { size: 15, weight: 700, fill: this.p.sub });
   }
   icon(key, label, x, y, size, color) {
@@ -379,7 +382,7 @@ class Card {
       `<rect x="1" y="1" width="${this.w - 2}" height="${this.h - 2}" rx="23" fill="url(#noise)"/>` +
       `<rect x="1" y="1" width="${this.w - 2}" height="${this.h - 2}" rx="23" fill="url(#scan)"/>` +
       `<rect x="1" y="1" width="${this.w - 2}" height="${this.h - 2}" rx="23" fill="url(#vig)"/>` +
-      `<rect x="2" y="2" width="${this.w - 4}" height="${this.h - 4}" rx="22" fill="none" stroke="${p.glow}" stroke-width="1" opacity="0.22"/>`;
+      `<rect class="cardGlow" x="2" y="2" width="${this.w - 4}" height="${this.h - 4}" rx="22" fill="none" stroke="${p.glow}" stroke-width="1" opacity="0.22"/>`;
     const css = await cardCss(this.chars, this.dur, this.extraCss);
     const label = esc(this.label);
     return (
@@ -401,10 +404,11 @@ async function cardCss(chars, dur, extra) {
     `.sq,.fade,.drop,.flip{transform-box:fill-box;transform-origin:center;animation-duration:${dur}ms;animation-timing-function:linear;animation-iteration-count:infinite;animation-fill-mode:backwards;animation-delay:var(--d,0ms)}` +
     `.sq{animation-name:pop}.fade{animation-name:fade}.drop{animation-name:drop}.flip{animation-name:flip}` +
     `.cur{animation:blink 900ms steps(1,end) infinite}` +
-    `.pulseNode{transform-box:fill-box;transform-origin:center;animation:pulseNode 1800ms ease-in-out infinite}` +
+    `.pulseNode{transform-box:fill-box;transform-origin:center;animation:pulseNode 1800ms ease-in-out infinite;animation-delay:var(--d,0ms)}` +
+    `.cardGlow{animation:edgeGlow 5200ms ease-in-out infinite}` +
     KEYFRAMES +
     extra +
-    `@media (prefers-reduced-motion:reduce){.sq,.fade,.drop,.flip,.pacMove,.jawTop,.jawBot,.nm,.pl,.cur,.pulseNode{animation:none!important}.pacMove{opacity:0!important}.nm{opacity:1!important}.pl{opacity:.55!important}}`
+    `@media (prefers-reduced-motion:reduce){.sq,.fade,.drop,.flip,.pacMove,.jawTop,.jawBot,.nm,.pl,.cur,.pulseNode,.cardGlow,.langWave,.branchPacket,.streakScan{animation:none!important}.pacMove{opacity:0!important}.nm{opacity:1!important}.pl{opacity:.55!important}.langWave{opacity:0!important}.cpLine{animation:none!important;stroke-dashoffset:0!important;opacity:1!important}}`
   );
 }
 
@@ -974,6 +978,12 @@ async function cardAbout(data, mode) {
   for (let y = startY - 14; y <= lastY + 14; y += 10, bi++) {
     c.sq(nodeX, y, 6, p.secondary, { rx: 1.5, d: 160 + bi * 55 });
   }
+  // A small blue packet travels down the branch line, like a git fetch in progress.
+  const packetTravel = (commits.length - 1) * rowH + 28;
+  c.extraCss +=
+    `@keyframes branchTravel{0%{transform:translateY(0);opacity:0}8%{opacity:1}88%{opacity:1}100%{transform:translateY(${packetTravel}px);opacity:0}}` +
+    `.branchPacket{animation:branchTravel 4200ms linear infinite}`;
+  c.raw(`<rect class="branchPacket" x="${nodeX + 9}" y="${startY - 14}" width="6" height="6" rx="1.5" fill="${p.cyan}" opacity="0"/>`);
   commits.forEach((commit, i) => {
     const y = startY + i * rowH;
     const d = 240 + i * 150;
@@ -1064,11 +1074,16 @@ async function cardCp(cp, mode) {
     }));
     const dPath = pts.map((pt, i) => `${i === 0 ? 'M' : 'L'}${r(pt.x)} ${r(pt.y)}`).join(' ');
     const areaPath = `${dPath} L${r(pts[pts.length - 1].x)} ${py1} L${r(pts[0].x)} ${py1} Z`;
-    c.raw(`<path class="fade" style="--d:480ms" d="${areaPath}" fill="${p.accent}" opacity="0.1"/>`);
-    c.raw(`<path class="fade" style="--d:480ms" d="${dPath}" fill="none" stroke="${p.accent}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`);
+    const drawStart = 0.06 * c.dur;
+    const drawEnd = 0.15 * c.dur;
+    c.raw(`<path class="fade" style="--d:${Math.round(drawStart)}ms" d="${areaPath}" fill="${p.accent}" opacity="0.1"/>`);
+    c.raw(`<path class="cpLine" pathLength="1" d="${dPath}" fill="none" stroke="${p.accent}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`);
+    c.extraCss +=
+      `@keyframes cpLine{0%{stroke-dashoffset:1;opacity:0}6%{opacity:1;stroke-dashoffset:1}15%{stroke-dashoffset:0;opacity:1}86%{opacity:1;stroke-dashoffset:0}92%{opacity:0;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:1}}` +
+      `.cpLine{stroke-dasharray:1;animation:cpLine ${c.dur}ms linear infinite}`;
     pts.forEach((pt, i) => {
       const isLast = i === pts.length - 1;
-      const d = 520 + i * 160;
+      const d = Math.round(drawStart + (i / Math.max(1, hist.length - 1)) * (drawEnd - drawStart)) - 40;
       c.sq(pt.x - 5, pt.y - 5, 10, isLast ? p.cyan : p.secondary, {
         rx: 2.5,
         cls: isLast ? 'sq pulseNode' : 'sq',
@@ -1101,7 +1116,8 @@ async function cardCp(cp, mode) {
   const ac = subs.filter((s) => s.verdict === 'OK').length;
   const wa = subs.filter((s) => s.verdict === 'WRONG_ANSWER').length;
   const other = Math.max(0, totalSubs - ac - wa);
-  c.text(vx + 22, vy + 26, `verdicts (${totalSubs} recent)`, { size: 13, fill: p.sub, cls: 'fade', d: 400 });
+  c.raw(`<circle class="pulseNode" style="--d:400ms" cx="${vx + 16}" cy="${vy + 22}" r="3.2" fill="${p.cyan}" opacity="0.9"/>`);
+  c.text(vx + 28, vy + 26, `verdicts (${totalSubs} recent)`, { size: 13, fill: p.sub, cls: 'fade', d: 400 });
 
   const bars = [
     { label: 'AC', count: ac, color: p.ramp[4] },
@@ -1171,6 +1187,10 @@ async function cardStats(data, mode) {
         d: 260 + i * 70 + k * 36,
       });
     }
+    if (n > 0) {
+      const topY = baselineY - blockH - (n - 1) * blockStep - 5;
+      c.raw(`<rect class="pulseNode" style="--d:${i * 240}ms" x="${r(bx)}" y="${r(topY)}" width="${towerW}" height="3.5" rx="1.75" fill="${p.cyan}" opacity="0.9"/>`);
+    }
     const numY = baselineY - (n > 0 ? n * blockStep : 0) - 12;
     c.text(cx, numY, String(v), { size: 22, weight: 700, fill: p.text, anchor: 'middle', cls: 'fade', d: 260 + i * 70 + n * 36 });
     c.text(cx, 317, it.label, { size: 13, fill: p.text, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
@@ -1204,6 +1224,15 @@ async function cardLanguages(data, mode) {
     const row = Math.floor(k / 10);
     c.sq(x0 + col * gstep, y0 + row * gstep, cell, fill, { rx: 4, d: 220 + k * 40 });
   });
+  // A slow diagonal cyan shimmer keeps the language grid alive.
+  squares.slice(0, 100).forEach((_, k) => {
+    const col = k % 10;
+    const row = Math.floor(k / 10);
+    c.raw(
+      `<rect class="langWave" x="${r(x0 + col * gstep + 2)}" y="${r(y0 + row * gstep + 2)}" width="${cell - 4}" height="${cell - 4}" rx="3" fill="${p.cyan}" opacity="0" style="--d:${(col + row) * 70}ms"/>`
+    );
+  });
+  c.extraCss += `.langWave{animation:waveShimmer 4600ms ease-in-out infinite;animation-delay:var(--d,0ms)}`;
   const legendX = 336;
   shares.slice(0, 7).forEach((s, i) => {
     const y = 108 + i * 32;
@@ -1265,6 +1294,31 @@ async function cardStreak(data, mode) {
     });
   });
 
+  // Slow cyan scan line sweeps across the calendar; the latest active day pulses.
+  const gridW = weeks.length * gstep - gap;
+  const gridH = 7 * gstep - gap;
+  c.defs.push(
+    `<linearGradient id="streakSweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p.cyan}" stop-opacity="0"/><stop offset="0.5" stop-color="${p.cyan}" stop-opacity="0.5"/><stop offset="1" stop-color="${p.cyan}" stop-opacity="0"/></linearGradient>`
+  );
+  c.extraCss +=
+    `@keyframes streakScan{0%{transform:translateX(0);opacity:0}6%{opacity:.5}68%{transform:translateX(${gridW - 34}px);opacity:.5}78%,100%{transform:translateX(${gridW - 34}px);opacity:0}}` +
+    `.streakScan{animation:streakScan 7000ms linear infinite}`;
+  c.raw(`<rect class="streakScan" x="${x0}" y="${y0 - 4}" width="34" height="${gridH + 8}" fill="url(#streakSweep)" opacity="0"/>`);
+  let liveDay = null;
+  for (let wi = weeks.length - 1; wi >= 0 && !liveDay; wi--) {
+    for (let di = weeks[wi].length - 1; di >= 0; di--) {
+      if (weeks[wi][di].count > 0) {
+        liveDay = { wi, di };
+        break;
+      }
+    }
+  }
+  if (liveDay) {
+    c.raw(
+      `<rect class="pulseNode" style="--d:200ms" x="${r(x0 + liveDay.wi * gstep - 2.5)}" y="${r(y0 + liveDay.di * gstep - 2.5)}" width="${cell + 5}" height="${cell + 5}" rx="4" fill="none" stroke="${p.cyan}" stroke-width="1.6" opacity="0.9"/>`
+    );
+  }
+
   // Right panel: totals and streaks.
   const px = 920;
   const streakDelay = 1000 + si * 65;
@@ -1310,9 +1364,9 @@ async function cardProjectsHeading(mode) {
   const H = 96;
   const p = PAL[mode];
   const c = new Card(W, H, mode, 11000, 'Projects heading');
-  c.sq(40, 41, 14, p.accent, { rx: 3, cls: '' });
-  c.sq(60, 41, 14, p.secondary, { rx: 3, cls: '' });
-  c.sq(80, 41, 14, p.cyan, { rx: 3, cls: '' });
+  c.sq(40, 41, 14, p.accent, { rx: 3, cls: 'pulseNode', d: 0 });
+  c.sq(60, 41, 14, p.secondary, { rx: 3, cls: 'pulseNode', d: 260 });
+  c.sq(80, 41, 14, p.cyan, { rx: 3, cls: 'pulseNode', d: 520 });
   c.text(112, 58, 'projects', { size: 26, weight: 700, fill: p.text, cls: 'fade', d: 100 });
   const n = (cfg.featuredRepos || []).length;
   c.text(1240, 56, `${n} repositor${n === 1 ? 'y' : 'ies'}`, { size: 14, fill: p.sub, anchor: 'end', cls: 'fade', d: 200 });
@@ -1347,6 +1401,7 @@ async function cardProject(proj, index, mode) {
   const c = new Card(W, H, mode, 11000, `Project: ${proj.name}`, { sample: Boolean(proj.isSample) });
   const base = 160 + index * 120;
   c.sampleBadge(594, 32);
+  c.raw(`<circle class="pulseNode" style="--d:${index * 260}ms" cx="23" cy="52" r="3" fill="${p.accent}" opacity="0.9"/>`);
   c.text(36, 60, proj.name, { size: 24, weight: 700, fill: p.text, cls: 'fade', d: base });
   const meta = [proj.language, `${proj.stars} stars`].filter(Boolean).join(' · ');
   const mw = meta.length * 7.6;
@@ -1405,6 +1460,7 @@ async function cardLink(link, index, mode) {
   }
   c.extraCss += `.btn:hover .ic{color:${p.iconHover};filter:drop-shadow(0 0 6px ${p.glow})}`;
   c.text(66, 49, link.label, { size: 17, weight: 700, fill: p.text });
+  c.raw(`<circle class="pulseNode" style="--d:${index * 260}ms" cx="272" cy="42" r="3" fill="${p.accent}" opacity="0.85"/>`);
   c.close();
   return c.build();
 }
@@ -1420,6 +1476,7 @@ async function cardFooter(mode) {
     [
       { t: '$ ', fill: p.secondary },
       { t: 'git push origin main', fill: p.text },
+      { t: ' _', fill: p.cyan, cls: 'cur' },
     ],
     { size: 22, weight: 700, anchor: 'middle', cls: 'fade', d: 100 }
   );
@@ -1432,6 +1489,7 @@ async function cardFooter(mode) {
   for (let k = 0; k < n; k++) {
     c.sq(x0 + k * (size + gap), y0, size, p.ramp[4], { rx: 3, d: 350 + k * 60 });
   }
+  c.raw(`<circle class="pulseNode" style="--d:900ms" cx="${r(x0 + total + 16)}" cy="${y0 + size / 2}" r="3.2" fill="${p.cyan}" opacity="0.85"/>`);
   c.text(640, 132, [
     { t: 'Everything up-to-date' },
     { t: ' _', fill: p.cyan, cls: 'cur' },
@@ -1472,6 +1530,9 @@ async function cardStack(mode) {
       const size = 36;
       c.icon(iconKey, tool, x + (tileW - size) / 2, ty + 16, size, p.icon);
       c.text(x + tileW / 2, ty + 84, tool, { size: 12, fill: p.text, anchor: 'middle' });
+      c.raw(
+        `<circle class="pulseNode" style="--d:${(ti * 170) % 1700}ms" cx="${r(x + tileW - 14)}" cy="${r(ty + 14)}" r="2.4" fill="${sec.label === 'currently learning' ? p.cyan : p.accent}" opacity="0.85"/>`
+      );
       c.close();
       ti++;
     });
