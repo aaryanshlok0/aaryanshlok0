@@ -1,16 +1,19 @@
-## Hi there 👋
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg" /><img src="profile/cards/header-light.svg" alt="Header: my name and face in squares" width="100%" /></picture></p>
 
-<!--
-**aaryanshlok0/aaryanshlok0** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/about-light.svg" /><img src="profile/cards/about-light.svg" alt="About me as a git log" width="100%" /></picture></p>
 
-Here are some ideas to get you started:
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/stack-light.svg" /><img src="profile/cards/stack-light.svg" alt="My tech stack" width="100%" /></picture></p>
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg" /><img src="profile/cards/stats-light.svg" alt="GitHub stats as towers of blocks" width="49%" /></picture><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg" /><img src="profile/cards/languages-light.svg" alt="Languages: 100 squares" width="49%" /></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg" /><img src="profile/cards/streak-light.svg" alt="My contributions and streaks" width="100%" /></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-heading-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/projects-heading-light.svg" /><img src="profile/cards/projects-heading-light.svg" alt="Projects" width="100%" /></picture></p>
+
+<p align="center"><a href="https://github.com/aaryanshlok0/FloodMap"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-1-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-1-light.svg" /><img src="profile/cards/project-1-light.svg" alt="FloodMap: FloodRescue, a visual reasoning benchmark with a Python API backend and a Vite web frontend." width="49%" /></picture></a><a href="https://github.com/aaryanshlok0/Abandoned-Silence"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-2-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-2-light.svg" /><img src="profile/cards/project-2-light.svg" alt="Abandoned-Silence: A Next.js app with a slide deck, built with TypeScript and ready for Render." width="49%" /></picture></a></p>
+
+<p align="center"><a href="https://github.com/aaryanshlok0/cpp-journey"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-3-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-3-light.svg" /><img src="profile/cards/project-3-light.svg" alt="cpp-journey: My C++, DSA and competitive programming journey, with Codeforces stats drawn as graphs." width="49%" /></picture></a><a href="https://github.com/aaryanshlok0/python-mini-projects"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-4-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-4-light.svg" /><img src="profile/cards/project-4-light.svg" alt="python-mini-projects: Small, practical Python projects to learn by building. Each one has its own README." width="49%" /></picture></a></p>
+
+<p align="center"><a href="https://github.com/aaryanshlok0"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-github-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/link-github-light.svg" /><img src="profile/cards/link-github-light.svg" alt="Connect on GitHub" width="23%" /></picture></a><a href="mailto:aaryanshlok03@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-email-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/link-email-light.svg" /><img src="profile/cards/link-email-light.svg" alt="Connect on Email" width="23%" /></picture></a></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/footer-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/footer-light.svg" /><img src="profile/cards/footer-light.svg" alt="git push origin main" width="100%" /></picture></p>

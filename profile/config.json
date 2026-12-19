@@ -1,0 +1,81 @@
+{
+  "username": "aaryanshlok0",
+  "headerName": "AARYAN",
+  "fullName": "Aaryan Shlok",
+  "role": "Full stack developer",
+  "location": "Delhi, India",
+  "avatar": "profile/avatar.jpg",
+  "about": [
+    {
+      "message": "building FloodRescue, a visual reasoning benchmark",
+      "date": "today",
+      "head": true
+    },
+    {
+      "message": "learning TypeScript and Next.js",
+      "date": "this week"
+    },
+    {
+      "message": "shipped python-mini-projects",
+      "date": "last month"
+    },
+    {
+      "message": "started coding",
+      "date": "2024"
+    }
+  ],
+  "stack": [
+    "Python",
+    "JavaScript",
+    "TypeScript",
+    "C++",
+    "React",
+    "Next.js",
+    "Node.js",
+    "Git",
+    "GitHub",
+    "HTML5",
+    "CSS",
+    "Linux",
+    "MongoDB",
+    "Express",
+    "Tailwind CSS",
+    "Vite"
+  ],
+  "projects": [
+    {
+      "name": "FloodMap",
+      "url": "https://github.com/aaryanshlok0/FloodMap",
+      "description": "FloodRescue, a visual reasoning benchmark with a Python API backend and a Vite web frontend.",
+      "language": "JavaScript",
+      "tags": ["Python", "API", "Vite"]
+    },
+    {
+      "name": "Abandoned-Silence",
+      "url": "https://github.com/aaryanshlok0/Abandoned-Silence",
+      "description": "A Next.js app with a slide deck, built with TypeScript and ready for Render.",
+      "language": "TypeScript",
+      "tags": ["Next.js", "TypeScript", "Deck"]
+    },
+    {
+      "name": "cpp-journey",
+      "url": "https://github.com/aaryanshlok0/cpp-journey",
+      "description": "My C++, DSA and competitive programming journey, with Codeforces stats drawn as graphs.",
+      "language": "Python",
+      "tags": ["C++", "DSA", "Codeforces"]
+    },
+    {
+      "name": "python-mini-projects",
+      "url": "https://github.com/aaryanshlok0/python-mini-projects",
+      "description": "Small, practical Python projects to learn by building. Each one has its own README.",
+      "language": "Python",
+      "tags": ["Python", "Learning", "Projects"]
+    }
+  ],
+  "links": {
+    "github": "https://github.com/aaryanshlok0",
+    "linkedin": "",
+    "instagram": "",
+    "email": "aaryanshlok03@gmail.com"
+  }
+}
