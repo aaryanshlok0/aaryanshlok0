@@ -2,7 +2,7 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/about-light.svg" /><img src="profile/cards/about-light.svg" alt="About me as a git log" width="100%" /></picture></p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/stack-light.svg" /><img src="profile/cards/stack-light.svg" alt="My tech stack" width="100%" /></picture></p>
+<p align="center"><a href="https://github.com/aaryanshlok0/cpp-journey"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/cp-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/cp-light.svg" /><img src="profile/cards/cp-light.svg" alt="Competitive programming stats from cpp-journey" width="100%" /></picture></a></p>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg" /><img src="profile/cards/stats-light.svg" alt="GitHub stats as towers of blocks" width="49%" /></picture><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg" /><img src="profile/cards/languages-light.svg" alt="Languages: 100 squares" width="49%" /></picture></p>
 

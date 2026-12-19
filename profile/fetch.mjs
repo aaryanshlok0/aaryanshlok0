@@ -9,14 +9,31 @@ const ROOT = path.resolve(PROFILE, '..');
 const CONFIG = JSON.parse(fs.readFileSync(path.join(PROFILE, 'config.json'), 'utf8'));
 const OUT_DIR = path.join(PROFILE, 'data');
 const OUT_FILE = path.join(OUT_DIR, 'github.json');
+const CP_OUT_FILE = path.join(OUT_DIR, 'cp.json');
+
+// Dynamically fetch competitive programming stats from cpp-journey (public raw JSON, no token needed).
+const cpRepo = CONFIG.cpRepo || `${CONFIG.username}/cpp-journey`;
+try {
+  const cpRes = await fetch(`https://raw.githubusercontent.com/${cpRepo}/main/stats.json`, {
+    headers: { 'User-Agent': 'profile-cards' },
+  });
+  if (cpRes.ok) {
+    const cpData = await cpRes.json();
+    fs.mkdirSync(OUT_DIR, { recursive: true });
+    fs.writeFileSync(CP_OUT_FILE, JSON.stringify({ isSample: false, source: cpRepo, ...cpData }, null, 2) + '\n');
+    console.log(`Saved ${path.relative(ROOT, CP_OUT_FILE)} (rating ${cpData.rating}, solved ${cpData.solved}, contests ${cpData.contests})`);
+  } else {
+    console.log(`Could not fetch CP stats from ${cpRepo}: HTTP ${cpRes.status}`);
+  }
+} catch (err) {
+  console.log(`Could not fetch CP stats from ${cpRepo}: ${err.message}`);
+}
 
 const token = process.env.GITHUB_TOKEN;
 if (!token) {
-  console.log('No GITHUB_TOKEN set. Skip fetch. The cards will use sample data.');
-  process.exit(0);
-}
-
-const LEVELS = {
+  console.log('No GITHUB_TOKEN set. Skip GitHub GraphQL fetch. GitHub cards will use sample data.');
+} else {
+  const LEVELS = {
   NONE: 0,
   FIRST_QUARTILE: 1,
   SECOND_QUARTILE: 2,
@@ -125,6 +142,7 @@ const data = {
 fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.writeFileSync(OUT_FILE, JSON.stringify(data, null, 2) + '\n');
 console.log(`Saved ${path.relative(ROOT, OUT_FILE)}`);
-console.log(
-  `commits ${stats.commits}, prs ${stats.prs}, issues ${stats.issues}, stars ${stats.stars}, repos ${stats.repos}, contributions ${data.calendar.total}`
-);
+  console.log(
+    `commits ${stats.commits}, prs ${stats.prs}, issues ${stats.issues}, stars ${stats.stars}, repos ${stats.repos}, contributions ${data.calendar.total}`
+  );
+}

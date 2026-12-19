@@ -16,45 +16,51 @@ const FONT_DIR = path.join(ROOT, 'node_modules', '@fontsource', 'jetbrains-mono'
 const FONT400 = fs.readFileSync(path.join(FONT_DIR, 'jetbrains-mono-latin-400-normal.woff'));
 const FONT700 = fs.readFileSync(path.join(FONT_DIR, 'jetbrains-mono-latin-700-normal.woff'));
 
-// ---------- palette: Toxic Pistachio retro-futuristic terminal ----------
+// ---------- palette: Dried Rose retro-futuristic CRT terminal ----------
 const PAL = {
-  // Light mode: pale terminal paper, same pistachio family.
+  // Light mode: warm rose-tinted parchment, same Dried Rose family.
   light: {
-    bg: '#F5F8EE',
-    border: '#C9D6B4',
-    text: '#1B2413',
-    sub: '#5C6B50',
-    tile: '#ECF2E1',
-    empty: '#E3EBD5',
-    ramp: ['#E3EBD5', '#D0E0B4', '#A9C97C', '#728E49', '#3F5A1F'],
-    face: ['#EAEFD9', '#D6E3BA', '#BED596', '#A3C473', '#88AC55', '#6C903D', '#4F7028'],
-    accent: '#3F5A1F',
-    secondary: '#5F7C36',
-    icon: '#5C7A34',
-    iconHover: '#3F5A1F',
-    langShades: ['#3F5A1F', '#5F7C36', '#728E49', '#4E6A2A', '#84A85A', '#2E4517'],
+    bg: '#FAF3F0',
+    border: '#DECBC5',
+    text: '#261917',
+    sub: '#7C625C',
+    tile: '#F3E8E4',
+    empty: '#EDE0DB',
+    ramp: ['#EDE0DB', '#DEC6BF', '#C99E96', '#926B64', '#6B423B'],
+    face: ['#F2E7E3', '#E3CEC7', '#D1B1A8', '#BA9086', '#9E7168', '#80554D', '#5F3B34'],
+    accent: '#7C4B44',
+    secondary: '#926B64',
+    glow: '#C98286',
+    icon: '#7C5953',
+    iconHover: '#5A3630',
+    langShades: ['#6B423B', '#926B64', '#B5857C', '#4E2F2A', '#C99E96', '#7C5650'],
     scan: '#000000',
     scanOpacity: 0.035,
-    gridOpacity: 0.55,
+    gridOpacity: 0.45,
+    vigOpacity: 0.05,
+    noiseOpacity: 0.025,
   },
-  // Dark mode: Toxic Pistachio terminal.
+  // Dark mode: Dried Rose retro-futuristic CRT terminal.
   dark: {
-    bg: '#11150D',
-    border: '#39452A',
-    text: '#E8EEDB',
-    sub: '#788A72',
-    tile: '#171D11',
-    empty: '#1A2114',
-    ramp: ['#1A2114', '#2C3A1E', '#4C6A2E', '#728E49', '#C1F07C'],
-    face: ['#26311A', '#35461F', '#485E2A', '#5F7C36', '#7F9F49', '#A3C86A', '#C1F07C'],
-    accent: '#C1F07C',
-    secondary: '#728E49',
-    icon: '#9FBF72',
-    iconHover: '#C1F07C',
-    langShades: ['#C1F07C', '#A6D46C', '#8DB65A', '#728E49', '#B7E185', '#98C565'],
+    bg: '#17100F',
+    border: '#49332F',
+    text: '#F2E7E2',
+    sub: '#A18A83',
+    tile: '#211615',
+    empty: '#211615',
+    ramp: ['#211615', '#3B2623', '#613E39', '#926B64', '#D5A8A0'],
+    face: ['#291C1A', '#3D2926', '#563935', '#734D47', '#926B64', '#B58880', '#D5A8A0'],
+    accent: '#D5A8A0',
+    secondary: '#926B64',
+    glow: '#C98286',
+    icon: '#B58D86',
+    iconHover: '#D5A8A0',
+    langShades: ['#D5A8A0', '#C98286', '#926B64', '#6E4C46', '#E5C6BF', '#49332F'],
     scan: '#000000',
-    scanOpacity: 0.2,
-    gridOpacity: 0.42,
+    scanOpacity: 0.22,
+    gridOpacity: 0.36,
+    vigOpacity: 0.34,
+    noiseOpacity: 0.04,
   },
 };
 
@@ -140,7 +146,7 @@ const STACK_ICONS = {
   Git: 'siGit',
   GitHub: 'siGithub',
   HTML5: 'siHtml5',
-  CSS: 'siCss3',
+  CSS: 'siCss',
   Linux: 'siLinux',
   MongoDB: 'siMongodb',
   Express: 'siExpress',
@@ -231,8 +237,10 @@ async function fontFaces(chars) {
 const KEYFRAMES = `
 @keyframes pop{0%{opacity:0;transform:scale(.15)}5%{opacity:1;transform:scale(1.12)}8%{transform:scale(1)}86%{opacity:1;transform:scale(1)}92%{opacity:0;transform:scale(.15)}100%{opacity:0;transform:scale(.15)}}
 @keyframes fade{0%{opacity:0}5%{opacity:1}86%{opacity:1}92%{opacity:0}100%{opacity:0}}
-@keyframes drop{0%{opacity:0;transform:translateY(-16px)}5%{opacity:1;transform:translateY(3px)}7%{transform:translateY(0)}86%{opacity:1;transform:translateY(0)}92%{opacity:0;transform:translateY(8px)}100%{opacity:0;transform:translateY(8px)}}
+@keyframes drop{0%{opacity:0;transform:translateY(-16px)}5%{opacity:1;transform:translateY(3px)}7%{transform:scale(1) translateY(0)}86%{opacity:1;transform:translateY(0)}92%{opacity:0;transform:translateY(8px)}100%{opacity:0;transform:translateY(8px)}}
 @keyframes flip{0%{opacity:0;transform:perspective(320px) rotateY(90deg)}5%{opacity:1;transform:perspective(320px) rotateY(0deg)}86%{opacity:1;transform:perspective(320px) rotateY(0deg)}92%{opacity:0;transform:perspective(320px) rotateY(-90deg)}100%{opacity:0;transform:perspective(320px) rotateY(-90deg)}}
+@keyframes blink{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
+@keyframes pulseNode{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.22);opacity:.82}}
 `;
 
 class Card {
@@ -351,14 +359,19 @@ class Card {
   }
   async build() {
     const p = this.p;
-    // CRT scanlines and a faint pixel grid, drawn over everything.
+    // Faint pixel grid, CRT scanlines, fine monochromatic noise, and subtle vignette.
     this.defs.push(
       `<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="${p.scan}" opacity="${p.scanOpacity}"/></pattern>`,
-      `<pattern id="pgrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="${p.border}" stroke-width="1" opacity="${p.gridOpacity}"/></pattern>`
+      `<pattern id="pgrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="${p.border}" stroke-width="1" opacity="${p.gridOpacity}"/></pattern>`,
+      `<pattern id="noise" width="24" height="24" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="1" height="1" fill="${p.text}" opacity="${p.noiseOpacity}"/><rect x="13" y="7" width="1" height="1" fill="${p.text}" opacity="${p.noiseOpacity}"/><rect x="7" y="15" width="1" height="1" fill="${p.text}" opacity="${p.noiseOpacity}"/><rect x="19" y="12" width="1" height="1" fill="${p.text}" opacity="${p.noiseOpacity}"/><rect x="11" y="21" width="1" height="1" fill="${p.text}" opacity="${p.noiseOpacity}"/><rect x="22" y="2" width="1" height="1" fill="${p.text}" opacity="${p.noiseOpacity}"/></pattern>`,
+      `<radialGradient id="vig" cx="50%" cy="50%" r="72%"><stop offset="55%" stop-color="#000000" stop-opacity="0"/><stop offset="100%" stop-color="#000000" stop-opacity="${p.vigOpacity}"/></radialGradient>`
     );
     const overlays =
       `<rect x="1" y="1" width="${this.w - 2}" height="${this.h - 2}" rx="23" fill="url(#pgrid)"/>` +
-      `<rect x="1" y="1" width="${this.w - 2}" height="${this.h - 2}" rx="23" fill="url(#scan)"/>`;
+      `<rect x="1" y="1" width="${this.w - 2}" height="${this.h - 2}" rx="23" fill="url(#noise)"/>` +
+      `<rect x="1" y="1" width="${this.w - 2}" height="${this.h - 2}" rx="23" fill="url(#scan)"/>` +
+      `<rect x="1" y="1" width="${this.w - 2}" height="${this.h - 2}" rx="23" fill="url(#vig)"/>` +
+      `<rect x="2" y="2" width="${this.w - 4}" height="${this.h - 4}" rx="22" fill="none" stroke="${p.glow}" stroke-width="1" opacity="0.16"/>`;
     const css = await cardCss(this.chars, this.dur, this.extraCss);
     const label = esc(this.label);
     return (
@@ -379,9 +392,11 @@ async function cardCss(chars, dur, extra) {
     `text{font-family:'JBMono','JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace}` +
     `.sq,.fade,.drop,.flip{transform-box:fill-box;transform-origin:center;animation-duration:${dur}ms;animation-timing-function:linear;animation-iteration-count:infinite;animation-fill-mode:backwards;animation-delay:var(--d,0ms)}` +
     `.sq{animation-name:pop}.fade{animation-name:fade}.drop{animation-name:drop}.flip{animation-name:flip}` +
+    `.cur{animation:blink 900ms steps(1,end) infinite}` +
+    `.pulseNode{transform-box:fill-box;transform-origin:center;animation:pulseNode 1800ms ease-in-out infinite}` +
     KEYFRAMES +
     extra +
-    `@media (prefers-reduced-motion:reduce){.sq,.fade,.drop,.flip,.snakeHead,.snakeSeg{animation:none!important}.sweep,.snakeHead,.snakeSeg{opacity:0!important}}`
+    `@media (prefers-reduced-motion:reduce){.sq,.fade,.drop,.flip,.pacMove,.jawTop,.jawBot,.nm,.cur,.pulseNode{animation:none!important}.pacMove{opacity:0!important}.nm{opacity:1!important}}`
   );
 }
 
@@ -432,6 +447,32 @@ function loadData() {
     }
   }
   return sampleData();
+}
+
+const CP_DATA_FILE = path.join(PROFILE, 'data', 'cp.json');
+
+function loadCpData() {
+  if (fs.existsSync(CP_DATA_FILE)) {
+    try {
+      const d = JSON.parse(fs.readFileSync(CP_DATA_FILE, 'utf8'));
+      if (d && typeof d.rating === 'number') return { ...d, isSample: false };
+    } catch (e) {
+      console.warn('Could not read cp.json.');
+    }
+  }
+  return {
+    isSample: true,
+    handle: cfg.username,
+    rating: 0,
+    maxRating: 0,
+    rank: 'unrated',
+    maxRank: 'unrated',
+    contests: 0,
+    solved: 0,
+    ratingHistory: [],
+    submissions: [],
+    updated: '',
+  };
 }
 
 function calendarStats(cal) {
@@ -588,7 +629,7 @@ async function cardHeader(mode, av) {
   const W = 1280;
   const H = 420;
   const p = PAL[mode];
-  const c = new Card(W, H, mode, 13000, 'Header: my name and face drawn as contribution squares');
+  const c = new Card(W, H, mode, 10500, 'Header: my name and face drawn as contribution squares');
 
   // Face grid: 40x40 rounded squares.
   const cells = avatarCells(av, mode);
@@ -602,126 +643,190 @@ async function cardHeader(mode, av) {
       const fill = shade === 0 ? p.empty : p.face[shade - 1];
       c.sq(ax + gx * step, ay + gy * step, cell, fill, {
         rx: 1.5,
-        d: 120 + (gx + gy) * 16,
+        d: 80 + (gx + gy) * 14,
       });
     }
   }
 
-  // Name grid: small 5x7 pixel letters on squares. A snake moves over the grid
-  // and lights up each letter square it visits, so the name is written by the snake.
-  const cols = Math.max(1, nameLetters.length * 6 - 1);
-  const rows = 7;
+  // Delicate corner brackets around the 40x40 portrait.
+  const bx0 = ax - 10;
+  const by0 = ay - 10;
+  const bx1 = ax + 40 * step - 1 + 10;
+  const by1 = ay + 40 * step - 1 + 10;
+  const bl = 14;
+  c.raw(
+    `<path d="M${r(bx0)} ${r(by0 + bl)}V${r(by0)}H${r(bx0 + bl)} M${r(bx1 - bl)} ${r(by0)}H${r(bx1)}V${r(by0 + bl)} M${r(bx0)} ${r(by1 - bl)}V${r(by1)}H${r(bx0 + bl)} M${r(bx1 - bl)} ${r(by1)}H${r(bx1)}V${r(by1 - bl)}" fill="none" stroke="${p.secondary}" stroke-width="1.5" stroke-linecap="square" opacity="0.85"/>`
+  );
+
+  // Name grid: 5x7 pixel letters centered inside a larger dot/square contribution field.
+  const nameCols = Math.max(1, nameLetters.length * 6 - 1);
+  const nameRows = 7;
+  const padCols = 5;
+  const padRows = 3;
+  const cols = nameCols + padCols * 2;
+  const rows = nameRows + padRows * 2;
   const areaX = 400;
   const areaW = W - areaX - 40;
   const gap = 4;
-  const cellSize = 14;
+  const cellSize = 10;
   const gstep = cellSize + gap;
   const gridW = cols * gstep - gap;
   const gridH = rows * gstep - gap;
   const gx0 = areaX + Math.round((areaW - gridW) / 2);
-  const gy0 = 120;
+  const gy0 = 76;
 
-  // Which grid cells belong to the name.
+  // Which grid cells belong to the centered name.
   const isLetter = Array.from({ length: rows }, () => new Array(cols).fill(false));
   for (let li = 0; li < nameLetters.length; li++) {
     const glyph = GLYPHS[nameLetters[li]];
-    for (let row = 0; row < rows; row++) {
+    for (let row = 0; row < nameRows; row++) {
       for (let gc = 0; gc < 5; gc++) {
-        if (glyph[row][gc]) isLetter[row][li * 6 + gc] = true;
+        if (glyph[row][gc]) isLetter[padRows + row][padCols + li * 6 + gc] = true;
       }
     }
   }
 
-  // Random contribution graph underneath.
+  // Background contribution dots/squares underneath.
   const rand = mulberry32(7);
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const v = rand();
-      // Keep the graph dim so the lit name squares stand out clearly.
-      // Light mode gets only the two palest shades; dark mode gets three.
-      const shade = v < 0.5 ? 0 : v < 0.76 ? 1 : mode === 'dark' ? 2 : 1;
+      const shade = v < 0.56 ? 0 : v < 0.8 ? 1 : mode === 'dark' ? 2 : 1;
       c.sq(gx0 + col * gstep, gy0 + row * gstep, cellSize, p.ramp[shade], {
-        rx: 3,
-        d: 80 + col * 16 + row * 7,
+        rx: 2.5,
+        d: 60 + col * 10 + row * 8,
       });
     }
   }
 
-  // Snake path: column by column, alternating top to bottom and bottom to top,
-  // like a snake game sweep over the whole grid.
-  const path = [];
-  for (let col = 0; col < cols; col++) {
-    const down = col % 2 === 0;
-    for (let k = 0; k < rows; k++) path.push({ col, row: down ? k : rows - 1 - k });
-  }
-  const snakeStart = 800; // ms
-  const stepMs = 20;
-  const travel = (path.length - 1) * stepMs;
+  // Pac-Man sweeps row by row across the centered name, chomping every letter square!
+  const pacStart = 700; // ms: brief pause so the name reads first, then Pac-Man chomps in
+  const sweepStartCol = padCols - 2;
+  const sweepEndCol = padCols + nameCols + 1;
+  const rowColsSpan = sweepEndCol - sweepStartCol;
+  const colStepMs = 20; // ms per horizontal cell (clear, readable chomp)
+  const rowDropMs = 80; // ms to drop down to the next row
+  const rowTimeMs = rowColsSpan * colStepMs;
+
+  // Build horizontal segments for the 7 name rows (even: left->right, odd: right->left).
   const pct = (ms) => Math.max(0, Math.min(100, (ms / c.dur) * 100)).toFixed(2) + '%';
-  const pos = (i) => `translate(${path[i].col * gstep}px,${path[i].row * gstep}px)`;
+  const pacSegs = [];
+  let cursorT = pacStart;
+  for (let nr = 0; nr < nameRows; nr++) {
+    const row = padRows + nr;
+    const ltr = nr % 2 === 0;
+    const cStart = ltr ? sweepStartCol : sweepEndCol;
+    const cEnd = ltr ? sweepEndCol : sweepStartCol;
+    pacSegs.push({ row, ltr, cStart, cEnd, t0: cursorT, t1: cursorT + rowTimeMs });
+    cursorT += rowTimeMs + rowDropMs;
+  }
+  const eatEndT = cursorT;
+  const respawnStartT = eatEndT + 120;
+  const pacX = (col) => col * gstep + cellSize / 2;
+  const pacY = (row) => row * gstep + cellSize / 2;
 
-  // The snake: one head and three body segments, each a few steps behind.
-  const snakeColors =
-    mode === 'dark'
-      ? ['#F4FFE2', '#DDF7B8', '#C1F07C', '#9BC964']
-      : ['#2E4517', '#3F5A1F', '#5F7C36', '#87AC5A'];
-  const segLag = [0, 1, 2, 3];
-  let snakeCss = '';
-  segLag.forEach((lag, k) => {
-    const name = k === 0 ? 'snakeHead' : `snakeSeg${k}`;
-    const lastHead = path.length - 1;
-    const stops = [];
-    const t0 = snakeStart + lag * stepMs;
-    const firstPos = pos(0);
-    const lastPos = pos(lastHead - lag);
-    stops.push(`0%{transform:${firstPos};opacity:0}`);
-    stops.push(`${pct(snakeStart)}%{transform:${firstPos};opacity:0}`);
-    stops.push(`${pct(t0)}%{transform:${firstPos};opacity:1}`);
-    for (let i = 1; i + lag < path.length; i++) {
-      stops.push(`${pct(snakeStart + i * stepMs + lag * stepMs)}%{transform:${pos(i)};opacity:1}`);
+  // Pac-Man body position & horizontal facing keyframes.
+  const pmStops = [];
+  const firstS = pacSegs[0];
+  pmStops.push(`0%{transform:translate(${r(pacX(firstS.cStart - 2))}px,${r(pacY(firstS.row))}px) scaleX(1);opacity:0}`);
+  pmStops.push(`${pct(pacStart - 120)}{transform:translate(${r(pacX(firstS.cStart - 2))}px,${r(pacY(firstS.row))}px) scaleX(1);opacity:1}`);
+  pacSegs.forEach((seg, idx) => {
+    const sx = seg.ltr ? 1 : -1;
+    pmStops.push(`${pct(seg.t0)}{transform:translate(${r(pacX(seg.cStart))}px,${r(pacY(seg.row))}px) scaleX(${sx});opacity:1}`);
+    pmStops.push(`${pct(seg.t1)}{transform:translate(${r(pacX(seg.cEnd))}px,${r(pacY(seg.row))}px) scaleX(${sx});opacity:1}`);
+    if (idx < pacSegs.length - 1) {
+      const next = pacSegs[idx + 1];
+      const nextSx = next.ltr ? 1 : -1;
+      pmStops.push(`${pct(next.t0 - 15)}{transform:translate(${r(pacX(seg.cEnd))}px,${r(pacY(next.row))}px) scaleX(${sx});opacity:1}`);
+      pmStops.push(`${pct(next.t0)}{transform:translate(${r(pacX(next.cStart))}px,${r(pacY(next.row))}px) scaleX(${nextSx});opacity:1}`);
     }
-    const endT = snakeStart + travel + lag * stepMs + 140;
-    stops.push(`${pct(endT)}%{transform:${lastPos};opacity:0}`);
-    stops.push(`100%{transform:${lastPos};opacity:0}`);
-    snakeCss += `@keyframes ${name}{${stops.join('')}}.${name}{animation:${name} ${c.dur}ms linear infinite;opacity:0}`;
   });
-  c.extraCss += snakeCss;
+  const lastS = pacSegs[pacSegs.length - 1];
+  const exitX = lastS.ltr ? pacX(lastS.cEnd + 3) : pacX(lastS.cEnd - 3);
+  pmStops.push(`${pct(eatEndT + 140)}{transform:translate(${r(exitX)}px,${r(pacY(lastS.row))}px) scaleX(${lastS.ltr ? 1 : -1});opacity:0}`);
+  pmStops.push(`100%{transform:translate(${r(exitX)}px,${r(pacY(lastS.row))}px) scaleX(${lastS.ltr ? 1 : -1});opacity:0}`);
 
-  // Soft phosphor glow behind the lit name and the snake.
+  const pacCss =
+    `@keyframes pacMove{${pmStops.join('')}}` +
+    `.pacMove{animation:pacMove ${c.dur}ms linear infinite;opacity:0}` +
+    `@keyframes jawTop{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-34deg)}}` +
+    `@keyframes jawBot{0%,100%{transform:rotate(0deg)}50%{transform:rotate(34deg)}}` +
+    `.jawTop{transform-origin:0 0;animation:jawTop 210ms ease-in-out infinite}` +
+    `.jawBot{transform-origin:0 0;animation:jawBot 210ms ease-in-out infinite}`;
+  c.extraCss += pacCss;
+
+  // Name letter squares: start visible, get eaten when Pac-Man crosses them, then respawn!
+  let eatCss = '';
+  const eatenSq = [];
+  for (let nr = 0; nr < nameRows; nr++) {
+    const seg = pacSegs[nr];
+    const row = seg.row;
+    for (let col = padCols; col < padCols + nameCols; col++) {
+      if (!isLetter[row][col]) continue;
+      const distCols = Math.abs(col - seg.cStart);
+      const eatMs = seg.t0 + distCols * colStepMs;
+      const id = `e${row}c${col}`;
+      const respMs = respawnStartT + (col - padCols) * 18 + nr * 22;
+      eatCss +=
+        `@keyframes ${id}{` +
+        `0%{opacity:1;transform:scale(1)}` +
+        `${pct(Math.max(10, eatMs - 25))}{opacity:1;transform:scale(1)}` +
+        `${pct(eatMs)}{opacity:0;transform:scale(.15)}` +
+        `${pct(Math.min(9900, respMs))}{opacity:0;transform:scale(.15)}` +
+        `${pct(Math.min(10000, respMs + 140))}{opacity:1;transform:scale(1.12)}` +
+        `${pct(Math.min(10200, respMs + 240))}{opacity:1;transform:scale(1)}` +
+        `100%{opacity:1;transform:scale(1)}}` +
+        `.${id}{transform-box:fill-box;transform-origin:center;animation:${id} ${c.dur}ms linear infinite}`;
+      eatenSq.push({ row, col, id });
+    }
+  }
+  c.extraCss += eatCss;
+
+  // Soft Dried Rose phosphor glow behind the lit name and Pac-Man.
   c.defs.push(
-    `<filter id="nameGlow" x="-15%" y="-40%" width="130%" height="180%"><feGaussianBlur stdDeviation="2.4" result="b"/><feComponentTransfer in="b" result="bb"><feFuncA type="linear" slope="0.85"/></feComponentTransfer><feMerge><feMergeNode in="bb"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`
+    `<filter id="nameGlow" x="-15%" y="-40%" width="130%" height="180%"><feGaussianBlur stdDeviation="2.6" result="b"/><feComponentTransfer in="b" result="bb"><feFuncA type="linear" slope="0.85"/></feComponentTransfer><feMerge><feMergeNode in="bb"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`
   );
   c.open('filter="url(#nameGlow)"');
 
-  // Name squares light up when the snake head reaches them.
-  const nameColor = p.ramp[4];
-  path.forEach((cell, i) => {
-    if (!isLetter[cell.row][cell.col]) return;
-    c.sq(gx0 + cell.col * gstep, gy0 + cell.row * gstep, cellSize, nameColor, {
-      rx: 3,
-      d: snakeStart + i * stepMs,
+  // Subtle decorative arcade pellets in the top & bottom corridors around the centered name.
+  [6, 14, 22, 30, 38].forEach((pc, pi) => {
+    [1, rows - 2].forEach((pr, ri) => {
+      const cx = gx0 + pc * gstep + cellSize / 2;
+      const cy = gy0 + pr * gstep + cellSize / 2;
+      c.raw(`<circle class="pulseNode" style="animation-delay:${(pi * 240 + ri * 400)}ms" cx="${r(cx)}" cy="${r(cy)}" r="2.6" fill="${p.secondary}"/>`);
     });
   });
 
-  // Draw the snake head and body on top of the grid.
-  segLag.forEach((lag, k) => {
-    const gcls = k === 0 ? 'snakeHead' : 'snakeSeg';
-    c.open(`class="${gcls}"`);
-    const pad = k === 0 ? 1 : 2;
-    c.rect(pad, pad, cellSize - pad * 2, cellSize - pad * 2, { rx: k === 0 ? 4 : 3, fill: snakeColors[k] });
-    if (k === 0) {
-      c.rect(cellSize - 6, 4, 2.6, 2.6, { rx: 1, fill: p.bg });
-      c.rect(cellSize - 6, cellSize - 7, 2.6, 2.6, { rx: 1, fill: p.bg });
-    }
-    c.close();
+  // Lit name squares that Pac-Man eats row by row and then respawn.
+  const nameColor = p.ramp[4];
+  eatenSq.forEach(({ row, col, id }) => {
+    c.raw(
+      `<rect class="nm ${id}" x="${r(gx0 + col * gstep)}" y="${r(gy0 + row * gstep)}" width="${cellSize}" height="${cellSize}" rx="2.5" fill="${nameColor}"/>`
+    );
   });
+
+  // Draw Pac-Man inside the grid coordinate space with animated upper/lower jaws!
+  const pr = 10.5;
+  const pacFill = mode === 'dark' ? '#F2E7E2' : '#4E2F2A';
+  const eyeFill = p.bg;
+  c.open(`transform="translate(${gx0},${gy0})"`);
+  c.open('class="pacMove"');
+  // Upper semicircle jaw + eye
+  c.raw(`<g class="jawTop"><path d="M-${pr} 0 A${pr} ${pr} 0 0 1 ${pr} 0 L0 0 Z" fill="${pacFill}"/><circle cx="2.5" cy="-4.6" r="1.7" fill="${eyeFill}"/></g>`);
+  // Lower semicircle jaw
+  c.raw(`<g class="jawBot"><path d="M${pr} 0 A${pr} ${pr} 0 0 1 -${pr} 0 L0 0 Z" fill="${pacFill}"/></g>`);
+  c.close();
+  c.close();
   c.close();
 
-  // Role and location.
-  const textX = gx0;
-  c.text(textX, 305, cfg.role, { size: 20, fill: p.sub, cls: 'fade', d: 900 });
-  c.sq(textX + 1, 325, 10, p.accent, { rx: 2, cls: 'fade', d: 900 });
-  c.text(textX + 20, 336, cfg.location, { size: 16, fill: p.sub, cls: 'fade', d: 900 });
+  // Role and location aligned with the centered name, plus a blinking terminal cursor.
+  const textX = gx0 + padCols * gstep;
+  c.text(textX, 296, [
+    { t: cfg.role },
+    { t: ' _', fill: p.accent, cls: 'cur' },
+  ], { size: 20, fill: p.sub, cls: 'fade', d: 700 });
+  c.sq(textX + 1, 316, 10, p.accent, { rx: 2, cls: 'fade', d: 700 });
+  c.text(textX + 20, 327, cfg.location, { size: 16, fill: p.sub, cls: 'fade', d: 700 });
 
   return c.build();
 }
@@ -731,9 +836,12 @@ async function cardAbout(mode) {
   const H = 320;
   const p = PAL[mode];
   const commits = cfg.about.slice(0, 5);
-  const c = new Card(W, H, mode, 12000, 'About me as a git log with a branch line');
+  const c = new Card(W, H, mode, 10500, 'About me as a git log with a branch line');
   c.title('about');
-  c.text(44, 98, '$ git log --graph --oneline --decorate', { size: 17, fill: p.sub, cls: 'fade', d: 100 });
+  c.text(44, 98, [
+    { t: '$ git log --graph --oneline --decorate' },
+    { t: ' _', fill: p.accent, cls: 'cur' },
+  ], { size: 17, fill: p.sub, cls: 'fade', d: 100 });
 
   const startY = 138;
   const rowH = 44;
@@ -747,7 +855,7 @@ async function cardAbout(mode) {
   commits.forEach((commit, i) => {
     const y = startY + i * rowH;
     const d = 240 + i * 150;
-    c.sq(nodeX - 6, y - 7, 12, p.accent, { rx: 3, d });
+    c.sq(nodeX - 6, y - 7, 12, p.accent, { rx: 3, cls: commit.head ? 'sq pulseNode' : 'sq', d });
     const date = String(commit.date || '');
     c.text(84, y + 1, shortHash(commit.message + date), { size: 17, weight: 700, fill: p.accent, cls: 'fade', d });
     const msg = [{ t: commit.message }];
@@ -758,35 +866,140 @@ async function cardAbout(mode) {
   return c.build();
 }
 
-async function cardStack(mode) {
-  const tools = cfg.stack.slice(0, 16);
-  const p = PAL[mode];
-  const rows = Math.max(1, Math.ceil(tools.length / 8));
-  const tileW = 136;
-  const tileH = 112;
-  const gapX = 16;
-  const gapY = 16;
-  const y0 = 76;
+async function cardCp(cp, mode) {
   const W = 1280;
-  const H = y0 + rows * tileH + (rows - 1) * gapY + 34;
-  const c = new Card(W, H, mode, 12000, 'Tech stack tiles flipping in one by one');
-  c.title('stack');
-  // Icons are monochrome olive-green. The hover rule switches them to the
-  // pistachio accent when the SVG runs as a live document.
-  c.extraCss += `.tile:hover .ic{color:${p.iconHover}}`;
-  tools.forEach((tool, i) => {
-    const col = i % 8;
-    const row = Math.floor(i / 8);
-    const x = 40 + col * (tileW + gapX);
-    const y = y0 + row * (tileH + gapY);
-    c.open(`class="flip tile" style="--d:${120 + i * 170}ms"`);
-    c.rect(x, y, tileW, tileH, { rx: 16, fill: p.tile, stroke: p.border });
-    const iconKey = STACK_ICONS[tool];
-    const size = 38;
-    c.icon(iconKey, tool, x + (tileW - size) / 2, y + 16, size, p.icon);
-    c.text(x + tileW / 2, y + 88, tool, { size: 13, fill: p.text, anchor: 'middle' });
+  const H = 370;
+  const p = PAL[mode];
+  const c = new Card(W, H, mode, 11500, 'Competitive programming stats fetched from cpp-journey', { sample: cp.isSample });
+  c.title('cp stats');
+  c.text(146, 56, `codeforces @${cp.handle || cfg.username} · cpp-journey`, { size: 13, fill: p.sub });
+  if (!cp.isSample && cp.updated) {
+    const ut = `Updated ${cp.updated}`;
+    const bw = ut.length * 7.2 + 24;
+    c.rect(W - 40 - bw, 39, bw, 24, { rx: 12, fill: 'none', stroke: p.border });
+    c.text(W - 40 - bw / 2, 56, ut, { size: 12, fill: p.sub, anchor: 'middle' });
+  }
+
+  // 4 KPI tiles across the top.
+  const hist = Array.isArray(cp.ratingHistory) ? cp.ratingHistory : [];
+  const lastDelta = hist.length ? hist[hist.length - 1].change : 0;
+  const lastDeltaStr = `${lastDelta >= 0 ? '+' : ''}${lastDelta} last contest`;
+  const kpis = [
+    { label: 'rating', value: String(cp.rating ?? 0), sub: cp.rank || 'unrated', hi: true },
+    { label: 'max rating', value: String(cp.maxRating ?? 0), sub: `max: ${cp.maxRank || 'unrated'}` },
+    { label: 'solved', value: String(cp.solved ?? 0), sub: 'Codeforces + CSES' },
+    { label: 'contests', value: String(cp.contests ?? 0), sub: lastDeltaStr },
+  ];
+  const kw = 286;
+  const kh = 84;
+  const kgap = 18;
+  kpis.forEach((k, i) => {
+    const x = 40 + i * (kw + kgap);
+    const y = 78;
+    c.open(`class="flip" style="--d:${100 + i * 110}ms"`);
+    c.rect(x, y, kw, kh, { rx: 14, fill: p.tile, stroke: p.border });
+    c.text(x + 20, y + 26, k.label, { size: 12, fill: p.sub });
+    c.text(x + 20, y + 58, k.value, { size: 30, weight: 700, fill: k.hi ? p.accent : p.text });
+    c.text(x + kw - 18, y + 56, k.sub, { size: 12, fill: p.sub, anchor: 'end' });
     c.close();
   });
+
+  // Bottom-left: Rating progression chart.
+  const gx = 40;
+  const gy = 180;
+  const gw = 720;
+  const gh = 152;
+  c.rect(gx, gy, gw, gh, { rx: 14, fill: p.tile, stroke: p.border });
+  c.text(gx + 22, gy + 26, [
+    { t: '$ rating --history' },
+    { t: ' _', fill: p.accent, cls: 'cur' },
+  ], { size: 13, fill: p.sub, cls: 'fade', d: 350 });
+
+  if (hist.length >= 2) {
+    const px0 = gx + 62;
+    const px1 = gx + gw - 40;
+    const plotX0 = px0 + 34;
+    const plotX1 = px1 - 12;
+    const py0 = gy + 52;
+    const py1 = gy + gh - 34;
+    const minR = Math.floor(Math.min(...hist.map((h) => h.rating)) / 100) * 100 - 100;
+    const maxR = Math.ceil(Math.max(...hist.map((h) => h.rating)) / 100) * 100 + 100;
+    const span = Math.max(100, maxR - minR);
+    // Horizontal guide lines.
+    [0, 0.5, 1].forEach((t) => {
+      const ly = py1 - t * (py1 - py0);
+      const val = Math.round(minR + t * span);
+      c.raw(`<line x1="${px0}" y1="${r(ly)}" x2="${px1}" y2="${r(ly)}" stroke="${p.border}" stroke-dasharray="3 4"/>`);
+      c.text(px0 - 12, ly + 4, String(val), { size: 10, fill: p.sub, anchor: 'end' });
+    });
+    const pts = hist.map((h, i) => ({
+      x: plotX0 + (i / (hist.length - 1)) * (plotX1 - plotX0),
+      y: py1 - ((h.rating - minR) / span) * (py1 - py0),
+      ...h,
+    }));
+    const dPath = pts.map((pt, i) => `${i === 0 ? 'M' : 'L'}${r(pt.x)} ${r(pt.y)}`).join(' ');
+    const areaPath = `${dPath} L${r(pts[pts.length - 1].x)} ${py1} L${r(pts[0].x)} ${py1} Z`;
+    c.raw(`<path class="fade" style="--d:480ms" d="${areaPath}" fill="${p.accent}" opacity="0.1"/>`);
+    c.raw(`<path class="fade" style="--d:480ms" d="${dPath}" fill="none" stroke="${p.accent}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`);
+    pts.forEach((pt, i) => {
+      const isLast = i === pts.length - 1;
+      const d = 520 + i * 160;
+      c.sq(pt.x - 5, pt.y - 5, 10, isLast ? p.accent : p.secondary, {
+        rx: 2.5,
+        cls: isLast ? 'sq pulseNode' : 'sq',
+        d,
+      });
+      c.text(pt.x, pt.y - 12, String(pt.rating), { size: 11, weight: 700, fill: p.text, anchor: 'middle', cls: 'fade', d: d + 40 });
+      const shortName = String(pt.contest || '')
+        .replace(/Educational Codeforces Round /i, 'Edu ')
+        .replace(/Codeforces Round /i, 'R')
+        .replace(/\s*\(.*?\)/g, '')
+        .trim();
+      c.text(pt.x, py1 + 18, shortName, { size: 10, fill: p.sub, anchor: 'middle', cls: 'fade', d: d + 40 });
+    });
+  } else {
+    c.text(gx + gw / 2, gy + gh / 2 + 6, 'Run npm run fetch to load contest history', {
+      size: 13,
+      fill: p.sub,
+      anchor: 'middle',
+    });
+  }
+
+  // Bottom-right: Submission verdicts bar breakdown as rows of squares.
+  const vx = 778;
+  const vy = 180;
+  const vw = 462;
+  const vh = 152;
+  c.rect(vx, vy, vw, vh, { rx: 14, fill: p.tile, stroke: p.border });
+  const subs = Array.isArray(cp.submissions) ? cp.submissions : [];
+  const totalSubs = subs.length;
+  const ac = subs.filter((s) => s.verdict === 'OK').length;
+  const wa = subs.filter((s) => s.verdict === 'WRONG_ANSWER').length;
+  const other = Math.max(0, totalSubs - ac - wa);
+  c.text(vx + 22, vy + 26, `verdicts (${totalSubs} recent)`, { size: 13, fill: p.sub, cls: 'fade', d: 400 });
+
+  const bars = [
+    { label: 'AC', count: ac, color: p.ramp[4] },
+    { label: 'WA', count: wa, color: p.ramp[3] },
+    { label: 'TLE/CE', count: other, color: p.ramp[2] },
+  ];
+  const maxCells = 24;
+  const cellS = 10;
+  const cellG = 3;
+  bars.forEach((b, bi) => {
+    const rowY = vy + 56 + bi * 32;
+    const pctVal = totalSubs ? Math.round((b.count / totalSubs) * 100) : 0;
+    const filled = totalSubs ? Math.max(b.count ? 1 : 0, Math.round((b.count / totalSubs) * maxCells)) : 0;
+    c.text(vx + 22, rowY + 9, b.label, { size: 12, weight: 700, fill: p.text });
+    for (let k = 0; k < maxCells; k++) {
+      c.sq(vx + 86 + k * (cellS + cellG), rowY - 1, cellS, k < filled ? b.color : p.empty, {
+        rx: 2,
+        d: 500 + bi * 120 + k * 28,
+      });
+    }
+    c.text(vx + vw - 22, rowY + 9, `${b.count} (${pctVal}%)`, { size: 11, fill: p.sub, anchor: 'end' });
+  });
+
   return c.build();
 }
 
@@ -1052,7 +1265,7 @@ async function cardLink(link, index, mode) {
   } else {
     c.icon(LINK_ICONS[link.key], link.label, 26, 29, 26, color);
   }
-  c.extraCss += `.btn:hover .ic{color:${p.iconHover}}`;
+  c.extraCss += `.btn:hover .ic{color:${p.iconHover};filter:drop-shadow(0 0 6px ${p.glow})}`;
   c.text(66, 49, link.label, { size: 17, weight: 700, fill: p.text });
   c.close();
   return c.build();
@@ -1062,7 +1275,7 @@ async function cardFooter(mode) {
   const W = 1280;
   const H = 160;
   const p = PAL[mode];
-  const c = new Card(W, H, mode, 12000, 'git push origin main, a progress bar of squares, then Everything up-to-date');
+  const c = new Card(W, H, mode, 10500, 'git push origin main, a progress bar of squares, then Everything up-to-date');
   c.text(
     640,
     48,
@@ -1081,7 +1294,10 @@ async function cardFooter(mode) {
   for (let k = 0; k < n; k++) {
     c.sq(x0 + k * (size + gap), y0, size, p.ramp[4], { rx: 3, d: 350 + k * 60 });
   }
-  c.text(640, 132, 'Everything up-to-date', { size: 16, fill: p.sub, anchor: 'middle', cls: 'fade', d: 2900 });
+  c.text(640, 132, [
+    { t: 'Everything up-to-date' },
+    { t: ' _', fill: p.accent, cls: 'cur' },
+  ], { size: 16, fill: p.sub, anchor: 'middle', cls: 'fade', d: 2900 });
   return c.build();
 }
 
@@ -1089,7 +1305,7 @@ async function cardFooter(mode) {
 const SLUG = {
   header: 'Header: my name and face in squares',
   about: 'About me as a git log',
-  stack: 'My tech stack',
+  cp: 'Competitive programming stats from cpp-journey',
   stats: 'GitHub stats as towers of blocks',
   languages: 'Languages: 100 squares',
   streak: 'My contributions and streaks',
@@ -1113,7 +1329,8 @@ function buildReadme(fileCards) {
   const full = (name) => `<p align="center">${picture(name, SLUG[name] || name, '100%')}</p>`;
   const pair = (name, alt) => picture(name, alt, '49%');
   const lines = [];
-  lines.push(full('header'), '', full('about'), '', full('stack'), '');
+  const cpRepo = cfg.cpRepo || `${cfg.username}/cpp-journey`;
+  lines.push(full('header'), '', full('about'), '', `<p align="center"><a href="https://github.com/${esc(cpRepo)}">${picture('cp', SLUG.cp, '100%')}</a></p>`, '');
   lines.push(
     `<p align="center">${pair('stats', SLUG.stats)}${pair('languages', SLUG.languages)}</p>`,
     ''
@@ -1142,17 +1359,17 @@ function buildPreview(files) {
   const dark = files.map((f) => `<img src="profile/cards/${f}-dark.svg" alt="${esc(f)}" class="img-${f.split('-')[0]}">`).join('\n');
   const light = files.map((f) => `<img src="profile/cards/${f}-light.svg" alt="${esc(f)}" class="img-${f.split('-')[0]}">`).join('\n');
   const css = `
-body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#0A0D07;color:#B8C4A8}
-.top{position:sticky;top:0;z-index:2;background:#11150D;border-bottom:1px solid #39452A;padding:10px 16px;display:flex;gap:16px;align-items:center;font-size:14px;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;color:#E8EEDB}
-.top strong{color:#C1F07C;font-weight:700}
-.top a{color:#C1F07C}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#100B0A;color:#A18A83}
+.top{position:sticky;top:0;z-index:2;background:#17100F;border-bottom:1px solid #49332F;padding:10px 16px;display:flex;gap:16px;align-items:center;font-size:14px;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;color:#F2E7E2}
+.top strong{color:#D5A8A0;font-weight:700}
+.top a{color:#D5A8A0}
 .wrap{padding:24px 0 48px}
 .section{padding:24px 0}
-.section.dark{background:#0A0D07}
+.section.dark{background:#100B0A}
 .section.light{background:#FFFFFF}
 .label{width:880px;margin:0 auto 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
-.section.light .label{color:#5C6B50}
-.section.dark .label{color:#788A72}
+.section.light .label{color:#7C625C}
+.section.dark .label{color:#A18A83}
 .md{width:880px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:10px}
 .md img{display:block;height:auto;max-width:100%}
 .row{display:flex;width:100%;gap:1%;justify-content:center;flex-wrap:wrap}
@@ -1172,7 +1389,8 @@ body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;backgrou
     const parts = [];
     parts.push(img('header', mode));
     parts.push(img('about', mode));
-    parts.push(img('stack', mode));
+    const cpRepo = cfg.cpRepo || `${cfg.username}/cpp-journey`;
+    parts.push(`<a href="https://github.com/${esc(cpRepo)}" style="width:100%">${img('cp', mode)}</a>`);
     parts.push(`<div class="row">${img('stats', mode)}${img('languages', mode)}</div>`);
     parts.push(img('streak', mode));
     parts.push(img('projects-heading', mode));
@@ -1240,6 +1458,7 @@ function checkSvg(name, svg) {
 async function main() {
   fs.mkdirSync(CARDS_DIR, { recursive: true });
   const data = loadData();
+  const cp = loadCpData();
   const av = await readAvatar(path.join(ROOT, cfg.avatar || 'profile/avatar.jpg'));
   const modes = ['light', 'dark'];
   const files = [];
@@ -1247,7 +1466,7 @@ async function main() {
   const defs = [
     { name: 'header', make: (mode) => cardHeader(mode, av) },
     { name: 'about', make: (mode) => cardAbout(mode) },
-    { name: 'stack', make: (mode) => cardStack(mode) },
+    { name: 'cp', make: (mode) => cardCp(cp, mode) },
     { name: 'stats', make: (mode) => cardStats(data, mode) },
     { name: 'languages', make: (mode) => cardLanguages(data, mode) },
     { name: 'streak', make: (mode) => cardStreak(data, mode) },
