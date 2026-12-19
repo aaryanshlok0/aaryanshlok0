@@ -16,51 +16,58 @@ const FONT_DIR = path.join(ROOT, 'node_modules', '@fontsource', 'jetbrains-mono'
 const FONT400 = fs.readFileSync(path.join(FONT_DIR, 'jetbrains-mono-latin-400-normal.woff'));
 const FONT700 = fs.readFileSync(path.join(FONT_DIR, 'jetbrains-mono-latin-700-normal.woff'));
 
-// ---------- palette: Dried Rose retro-futuristic CRT terminal ----------
+// ---------- palette: Arctic Terminal (GitHub-native dark + light) ----------
 const PAL = {
-  // Light mode: warm rose-tinted parchment, same Dried Rose family.
+  // Light mode: GitHub light canvas, borders and muted text, with tuned blue accents.
   light: {
-    bg: '#FAF3F0',
-    border: '#DECBC5',
-    text: '#261917',
-    sub: '#7C625C',
-    tile: '#F3E8E4',
-    empty: '#EDE0DB',
-    ramp: ['#EDE0DB', '#DEC6BF', '#C99E96', '#926B64', '#6B423B'],
-    face: ['#F2E7E3', '#E3CEC7', '#D1B1A8', '#BA9086', '#9E7168', '#80554D', '#5F3B34'],
-    accent: '#7C4B44',
-    secondary: '#926B64',
-    glow: '#C98286',
-    icon: '#7C5953',
-    iconHover: '#5A3630',
-    langShades: ['#6B423B', '#926B64', '#B5857C', '#4E2F2A', '#C99E96', '#7C5650'],
+    bg: '#FFFFFF',
+    card: '#F6F8FA',
+    border: '#D0D7DE',
+    text: '#1F2328',
+    sub: '#656D76',
+    tile: '#F6F8FA',
+    empty: '#EAEEF2',
+    ramp: ['#EAEEF2', '#BBD9FB', '#79B8FF', '#218BFF', '#0969DA'],
+    face: ['#EEF2F6', '#D7DEE8', '#B9C5D4', '#93A3B8', '#6E8097', '#4A5C73', '#27364A'],
+    accent: '#0969DA',
+    secondary: '#218BFF',
+    cyan: '#0B7C88',
+    glow: '#0969DA',
+    icon: '#57606A',
+    iconHover: '#0969DA',
+    langShades: ['#0969DA', '#218BFF', '#0B7C88', '#0550AE', '#54AEFF', '#388BFD'],
+    pac: '#F0D95C',
     scan: '#000000',
-    scanOpacity: 0.035,
-    gridOpacity: 0.45,
-    vigOpacity: 0.05,
-    noiseOpacity: 0.025,
+    scanOpacity: 0.025,
+    gridOpacity: 0.4,
+    vigOpacity: 0.02,
+    noiseOpacity: 0.02,
   },
-  // Dark mode: Dried Rose retro-futuristic CRT terminal.
+  // Dark mode: GitHub dark canvas (#0D1117). The card base is transparent so the
+  // canvas shows through; tiles use GitHub's #161B22 card color.
   dark: {
-    bg: '#17100F',
-    border: '#49332F',
-    text: '#F2E7E2',
-    sub: '#A18A83',
-    tile: '#211615',
-    empty: '#211615',
-    ramp: ['#211615', '#3B2623', '#613E39', '#926B64', '#D5A8A0'],
-    face: ['#291C1A', '#3D2926', '#563935', '#734D47', '#926B64', '#B58880', '#D5A8A0'],
-    accent: '#D5A8A0',
-    secondary: '#926B64',
-    glow: '#C98286',
-    icon: '#B58D86',
-    iconHover: '#D5A8A0',
-    langShades: ['#D5A8A0', '#C98286', '#926B64', '#6E4C46', '#E5C6BF', '#49332F'],
+    bg: '#0D1117',
+    card: '#161B22',
+    border: '#30363D',
+    text: '#E6EDF3',
+    sub: '#8B949E',
+    tile: '#161B22',
+    empty: '#161B22',
+    ramp: ['#161B22', '#0B2D52', '#1B4E85', '#2F81F7', '#79C0FF'],
+    face: ['#1C2430', '#2A3644', '#3B4A5E', '#4E6077', '#687C94', '#8BA0B8', '#B6C6D8'],
+    accent: '#58A6FF',
+    secondary: '#79C0FF',
+    cyan: '#39D9E6',
+    glow: '#58A6FF',
+    icon: '#8B949E',
+    iconHover: '#58A6FF',
+    langShades: ['#58A6FF', '#79C0FF', '#39D9E6', '#1F6FEB', '#6CB6FF', '#2F81F7'],
+    pac: '#F0D95C',
     scan: '#000000',
-    scanOpacity: 0.22,
-    gridOpacity: 0.36,
-    vigOpacity: 0.34,
-    noiseOpacity: 0.04,
+    scanOpacity: 0.12,
+    gridOpacity: 0.22,
+    vigOpacity: 0.1,
+    noiseOpacity: 0.03,
   },
 };
 
@@ -256,7 +263,8 @@ class Card {
     this.chars = new Set();
     this.defs = [];
     this.extraCss = '';
-    this.rect(0.75, 0.75, w - 1.5, h - 1.5, { rx: 24, fill: this.p.bg, stroke: this.p.border, sw: 1.5 });
+    // Transparent card base: the GitHub canvas (#0D1117 dark / #FFFFFF light) shows through.
+    this.rect(0.75, 0.75, w - 1.5, h - 1.5, { rx: 24, fill: 'none', stroke: this.p.border, sw: 1.5 });
   }
   register(str) {
     for (const ch of String(str)) if (ch >= ' ' && ch <= '~') this.chars.add(ch);
@@ -331,12 +339,12 @@ class Card {
     this.text(xRight - bw / 2, y, t, { size: 12, fill: this.p.sub, anchor: 'middle' });
   }
   title(label) {
-    this.sq(40, 43, 12, this.p.ramp[4], { rx: 3, cls: '' });
+    this.sq(40, 43, 12, this.p.accent, { rx: 3, cls: '' });
     this.text(62, 56, label, { size: 15, weight: 700, fill: this.p.sub });
   }
   icon(key, label, x, y, size, color) {
     // Monochrome icon: the colour comes from `color` on the group, so a hover
-    // rule can switch it to the pistachio accent.
+    // rule can switch it to the Arctic blue accent.
     this.raw(`<g class="ic" style="color:${color}">`);
     const icon = key ? SI[key] : null;
     if (icon && icon.path) {
@@ -371,7 +379,7 @@ class Card {
       `<rect x="1" y="1" width="${this.w - 2}" height="${this.h - 2}" rx="23" fill="url(#noise)"/>` +
       `<rect x="1" y="1" width="${this.w - 2}" height="${this.h - 2}" rx="23" fill="url(#scan)"/>` +
       `<rect x="1" y="1" width="${this.w - 2}" height="${this.h - 2}" rx="23" fill="url(#vig)"/>` +
-      `<rect x="2" y="2" width="${this.w - 4}" height="${this.h - 4}" rx="22" fill="none" stroke="${p.glow}" stroke-width="1" opacity="0.16"/>`;
+      `<rect x="2" y="2" width="${this.w - 4}" height="${this.h - 4}" rx="22" fill="none" stroke="${p.glow}" stroke-width="1" opacity="0.22"/>`;
     const css = await cardCss(this.chars, this.dur, this.extraCss);
     const label = esc(this.label);
     return (
@@ -396,7 +404,7 @@ async function cardCss(chars, dur, extra) {
     `.pulseNode{transform-box:fill-box;transform-origin:center;animation:pulseNode 1800ms ease-in-out infinite}` +
     KEYFRAMES +
     extra +
-    `@media (prefers-reduced-motion:reduce){.sq,.fade,.drop,.flip,.pacMove,.jawTop,.jawBot,.nm,.pl,.cur,.pulseNode{animation:none!important}.pacMove{opacity:0!important}.nm{opacity:1!important}.pl{opacity:.7!important}}`
+    `@media (prefers-reduced-motion:reduce){.sq,.fade,.drop,.flip,.pacMove,.jawTop,.jawBot,.nm,.pl,.cur,.pulseNode{animation:none!important}.pacMove{opacity:0!important}.nm{opacity:1!important}.pl{opacity:.55!important}}`
   );
 }
 
@@ -589,7 +597,7 @@ function calendarStats(cal) {
 }
 
 const LANG_COLORS = {};
-// Language colours are monochrome pistachio shades so the whole card stays on-theme.
+// Language colours stay in the Arctic blue and cyan family so every card matches.
 function langColor(name, mode, idx = 0) {
   const p = PAL[mode];
   let h = 0;
@@ -803,9 +811,9 @@ async function cardHeader(mode, av) {
   // Pac-Man path: snake across both name lines. Line 1 ends on the right;
   // line 2 starts on the right, so it reverses with no jump across the grid.
   const pacStart = 900;
-  const colStepMs = 13;
-  const rowDropMs = 60;
-  const rowGapMs = 26;
+  const colStepMs = 15;
+  const rowDropMs = 70;
+  const rowGapMs = 28;
   const sweepStartCol = padCols - 2;
   const sweepEndCol = padCols + maxCols + 2;
   const segs = [];
@@ -858,8 +866,8 @@ async function cardHeader(mode, av) {
     `@keyframes jawTop{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-34deg)}}` +
     `@keyframes jawBot{0%,100%{transform:rotate(0deg)}50%{transform:rotate(34deg)}}` +
     `.pacMove{animation:pacMove ${c.dur}ms linear infinite;opacity:0}` +
-    `.jawTop{transform-origin:0 0;animation:jawTop 190ms ease-in-out infinite}` +
-    `.jawBot{transform-origin:0 0;animation:jawBot 190ms ease-in-out infinite}`;
+    `.jawTop{transform-origin:0 0;animation:jawTop 175ms ease-in-out infinite}` +
+    `.jawBot{transform-origin:0 0;animation:jawBot 175ms ease-in-out infinite}`;
 
   // Letter squares: visible, disappear exactly when Pac-Man reaches them, then respawn.
   let keyCss = '';
@@ -890,20 +898,20 @@ async function cardHeader(mode, av) {
       const respMs = respawnStartT + (seg.row - padRows) * 8 + Math.max(0, col - padCols) * 10;
       const id = `p${seg.row}c${col}`;
       keyCss +=
-        `@keyframes ${id}{0%{opacity:.7}${pct(Math.max(1, eatMs - 10))}{opacity:.7}${pct(eatMs)}{opacity:0}${pct(respMs)}{opacity:0}${pct(respMs + 140)}{opacity:.7}100%{opacity:.7}}` +
+        `@keyframes ${id}{0%{opacity:.55}${pct(Math.max(1, eatMs - 10))}{opacity:.55}${pct(eatMs)}{opacity:0}${pct(respMs)}{opacity:0}${pct(respMs + 140)}{opacity:.55}100%{opacity:.55}}` +
         `.${id}{animation:${id} ${c.dur}ms linear infinite}`;
-      pelletSvg += `<circle class="pl ${id}" cx="${r(gx0 + col * gstep + cellSize / 2)}" cy="${r(gy0 + seg.row * gstep + cellSize / 2)}" r="${r(cellSize * 0.18)}" fill="${p.secondary}" opacity="0.7"/>`;
+      pelletSvg += `<circle class="pl ${id}" cx="${r(gx0 + col * gstep + cellSize / 2)}" cy="${r(gy0 + seg.row * gstep + cellSize / 2)}" r="${r(cellSize * 0.18)}" fill="${p.cyan}" opacity="0.55"/>`;
     }
   }
   c.extraCss += keyCss;
 
-  // Soft Dried Rose phosphor glow behind the name, pellets and Pac-Man.
+  // Subtle blue phosphor glow behind the name, pellets and Pac-Man.
   c.defs.push(
     `<filter id="nameGlow" x="-15%" y="-40%" width="130%" height="180%"><feGaussianBlur stdDeviation="2.4" result="b"/><feComponentTransfer in="b" result="bb"><feFuncA type="linear" slope="0.8"/></feComponentTransfer><feMerge><feMergeNode in="bb"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`
   );
   c.open('filter="url(#nameGlow)"');
   // Lit name squares.
-  const nameColor = p.ramp[4];
+  const nameColor = p.accent;
   for (const { row, col } of letterCells) {
     c.raw(
       `<rect class="nm e${row}c${col}" x="${r(gx0 + col * gstep)}" y="${r(gy0 + row * gstep)}" width="${cellSize}" height="${cellSize}" rx="2.5" fill="${nameColor}"/>`
@@ -912,12 +920,12 @@ async function cardHeader(mode, av) {
   c.raw(pelletSvg);
 
   // Pac-Man inside the grid coordinate space: two animated jaws and a visible eye.
-  const pr = r(cellSize * 0.82);
-  const pacFill = mode === 'dark' ? '#F2E7E2' : '#4E2F2A';
-  const eyeFill = p.bg;
+  const pr = r(cellSize * 0.92);
+  const pacFill = p.pac;
+  const eyeFill = '#0D1117';
   c.open(`transform="translate(${gx0},${gy0})"`);
   c.open('class="pacMove" transform="translate(-999,-999)"');
-  c.raw(`<g class="jawTop"><path d="M-${pr} 0 A${pr} ${pr} 0 0 1 ${pr} 0 L0 0 Z" fill="${pacFill}"/><circle cx="${r(pr * 0.27)}" cy="${r(-pr * 0.46)}" r="${r(pr * 0.17)}" fill="${eyeFill}"/></g>`);
+  c.raw(`<g class="jawTop"><path d="M-${pr} 0 A${pr} ${pr} 0 0 1 ${pr} 0 L0 0 Z" fill="${pacFill}"/><circle cx="${r(pr * 0.28)}" cy="${r(-pr * 0.44)}" r="${r(pr * 0.22)}" fill="${eyeFill}"/></g>`);
   c.raw(`<g class="jawBot"><path d="M${pr} 0 A${pr} ${pr} 0 0 1 -${pr} 0 L0 0 Z" fill="${pacFill}"/></g>`);
   c.close();
   c.close();
@@ -927,7 +935,7 @@ async function cardHeader(mode, av) {
   const centerX = areaX + areaW / 2;
   c.text(centerX, 444, [
     { t: cfg.role },
-    { t: ' _', fill: p.accent, cls: 'cur' },
+    { t: ' _', fill: p.cyan, cls: 'cur' },
   ], { size: 21, fill: p.sub, anchor: 'middle', cls: 'fade', d: 700 });
   c.text(centerX, 482, cfg.location, { size: 16, fill: p.sub, anchor: 'middle', cls: 'fade', d: 800 });
 
@@ -954,7 +962,7 @@ async function cardAbout(data, mode) {
   }
   c.text(44, 100, [
     { t: '$ git log --graph --oneline -5' },
-    { t: ' _', fill: p.accent, cls: 'cur' },
+    { t: ' _', fill: p.cyan, cls: 'cur' },
   ], { size: 17, fill: p.sub, cls: 'fade', d: 100 });
 
   const startY = 144;
@@ -974,7 +982,7 @@ async function cardAbout(data, mode) {
     c.text(84, y + 1, String(commit.sha).slice(0, 7), { size: 17, weight: 700, fill: p.accent, cls: 'fade', d });
     const fullMsg = String(commit.message || '');
     const msg = [{ t: fullMsg.length > 80 ? fullMsg.slice(0, 78) + '..' : fullMsg }];
-    if (isHead) msg.push({ t: ' (HEAD -> main)', fill: p.sub });
+    if (isHead) msg.push({ t: ' (HEAD -> main)', fill: p.cyan });
     c.text(196, y + 1, msg, { size: 17, fill: p.text, cls: 'fade', d: d + 30 });
     const date = String(commit.date || '');
     c.text(1240, y + 1, date.slice(0, 10), { size: 15, fill: p.sub, anchor: 'end', cls: 'fade', d: d + 30 });
@@ -1029,7 +1037,7 @@ async function cardCp(cp, mode) {
   c.rect(gx, gy, gw, gh, { rx: 14, fill: p.tile, stroke: p.border });
   c.text(gx + 22, gy + 26, [
     { t: '$ rating --history' },
-    { t: ' _', fill: p.accent, cls: 'cur' },
+    { t: ' _', fill: p.cyan, cls: 'cur' },
   ], { size: 13, fill: p.sub, cls: 'fade', d: 350 });
 
   if (hist.length >= 2) {
@@ -1061,7 +1069,7 @@ async function cardCp(cp, mode) {
     pts.forEach((pt, i) => {
       const isLast = i === pts.length - 1;
       const d = 520 + i * 160;
-      c.sq(pt.x - 5, pt.y - 5, 10, isLast ? p.accent : p.secondary, {
+      c.sq(pt.x - 5, pt.y - 5, 10, isLast ? p.cyan : p.secondary, {
         rx: 2.5,
         cls: isLast ? 'sq pulseNode' : 'sq',
         d,
@@ -1269,7 +1277,7 @@ async function cardStreak(data, mode) {
   fadeIn(px, 210, `${st.current.len} day${st.current.len === 1 ? '' : 's'}`, {
     size: 26,
     weight: 700,
-    fill: p.ramp[4],
+    fill: p.cyan,
     d: 600,
   });
   fadeIn(
@@ -1302,9 +1310,9 @@ async function cardProjectsHeading(mode) {
   const H = 96;
   const p = PAL[mode];
   const c = new Card(W, H, mode, 11000, 'Projects heading');
-  c.sq(40, 41, 14, p.ramp[4], { rx: 3, cls: '' });
-  c.sq(60, 41, 14, p.ramp[3], { rx: 3, cls: '' });
-  c.sq(80, 41, 14, p.ramp[2], { rx: 3, cls: '' });
+  c.sq(40, 41, 14, p.accent, { rx: 3, cls: '' });
+  c.sq(60, 41, 14, p.secondary, { rx: 3, cls: '' });
+  c.sq(80, 41, 14, p.cyan, { rx: 3, cls: '' });
   c.text(112, 58, 'projects', { size: 26, weight: 700, fill: p.text, cls: 'fade', d: 100 });
   const n = (cfg.featuredRepos || []).length;
   c.text(1240, 56, `${n} repositor${n === 1 ? 'y' : 'ies'}`, { size: 14, fill: p.sub, anchor: 'end', cls: 'fade', d: 200 });
@@ -1426,7 +1434,7 @@ async function cardFooter(mode) {
   }
   c.text(640, 132, [
     { t: 'Everything up-to-date' },
-    { t: ' _', fill: p.accent, cls: 'cur' },
+    { t: ' _', fill: p.cyan, cls: 'cur' },
   ], { size: 16, fill: p.sub, anchor: 'middle', cls: 'fade', d: 2900 });
   return c.build();
 }
@@ -1557,17 +1565,17 @@ function buildPreview(files, data) {
   const dark = files.map((f) => `<img src="profile/cards/${f}-dark.svg" alt="${esc(f)}" class="img-${f.split('-')[0]}">`).join('\n');
   const light = files.map((f) => `<img src="profile/cards/${f}-light.svg" alt="${esc(f)}" class="img-${f.split('-')[0]}">`).join('\n');
   const css = `
-body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#100B0A;color:#A18A83}
-.top{position:sticky;top:0;z-index:2;background:#17100F;border-bottom:1px solid #49332F;padding:10px 16px;display:flex;gap:16px;align-items:center;font-size:14px;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;color:#F2E7E2}
-.top strong{color:#D5A8A0;font-weight:700}
-.top a{color:#D5A8A0}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#010409;color:#8B949E}
+.top{position:sticky;top:0;z-index:2;background:#161B22;border-bottom:1px solid #30363D;padding:10px 16px;display:flex;gap:16px;align-items:center;font-size:14px;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;color:#E6EDF3}
+.top strong{color:#58A6FF;font-weight:700}
+.top a{color:#58A6FF}
 .wrap{padding:24px 0 48px}
 .section{padding:24px 0}
-.section.dark{background:#100B0A}
+.section.dark{background:#0D1117}
 .section.light{background:#FFFFFF}
 .label{width:880px;margin:0 auto 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
-.section.light .label{color:#7C625C}
-.section.dark .label{color:#A18A83}
+.section.light .label{color:#656D76}
+.section.dark .label{color:#8B949E}
 .md{width:880px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:10px}
 .md img{display:block;height:auto;max-width:100%}
 .row{display:flex;width:100%;gap:1%;justify-content:center;flex-wrap:wrap}
