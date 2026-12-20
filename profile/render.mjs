@@ -1,6 +1,7 @@
 // Draws every card twice (light and dark) into profile/cards/, writes README.md and preview.html.
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import subsetFont from 'subset-font';
@@ -27,15 +28,15 @@ const PAL = {
     sub: '#656D76',
     tile: '#F6F8FA',
     empty: '#EAEEF2',
-    ramp: ['#EAEEF2', '#BBD9FB', '#79B8FF', '#218BFF', '#0969DA'],
+    ramp: ['#F1ECE8', '#F5D5C5', '#E8A98C', '#D97757', '#C2410C'],
     face: ['#EEF2F6', '#D7DEE8', '#B9C5D4', '#93A3B8', '#6E8097', '#4A5C73', '#27364A'],
-    accent: '#0969DA',
-    secondary: '#218BFF',
-    cyan: '#0B7C88',
-    glow: '#0969DA',
+    accent: '#C2410C',
+    secondary: '#0F766E',
+    cyan: '#7E22CE',
+    glow: '#C2410C',
     icon: '#57606A',
-    iconHover: '#0969DA',
-    langShades: ['#0969DA', '#218BFF', '#0B7C88', '#0550AE', '#54AEFF', '#388BFD'],
+    iconHover: '#C2410C',
+    langShades: ['#C2410C', '#0F766E', '#7E22CE', '#EA580C', '#0D9488', '#9333EA'],
     pac: '#F0D95C',
     scan: '#000000',
     scanOpacity: 0.025,
@@ -751,10 +752,8 @@ async function cardHeader(mode, av) {
     for (let gx = 0; gx < 40; gx++) {
       const shade = cells[gy * 40 + gx];
       const fill = shade === 0 ? p.empty : p.face[shade - 1];
-      c.sq(ax + gx * step, ay + gy * step, cell, fill, {
-        rx: 1.5,
-        d: 80 + (gx + gy) * 14,
-      });
+      // Static squares: 1,600 looping pop animations made the header heavy on desktop.
+      c.rect(ax + gx * step, ay + gy * step, cell, cell, { rx: 1.5, fill });
     }
   }
 
@@ -1585,9 +1584,10 @@ const SLUG = {
   footer: 'git push origin main',
 };
 
+const CARD_V = {};
 function picture(name, alt, width) {
-  const d = `profile/cards/${name}-dark.svg`;
-  const l = `profile/cards/${name}-light.svg`;
+  const d = CARD_V[`${name}-dark`] || `profile/cards/${name}-dark.svg`;
+  const l = CARD_V[`${name}-light`] || `profile/cards/${name}-light.svg`;
   return (
     `<picture>` +
     `<source media="(prefers-color-scheme: dark)" srcset="${d}" />` +
@@ -1619,7 +1619,8 @@ function buildReadme(data) {
   lines.push(`- **Used in projects:** ${used.join(', ')}`);
   if (learning.length) lines.push(`- **Currently learning:** ${learning.join(', ')}`);
   lines.push('');
-  p(picture('stack', 'Tech stack tiles: technologies used in projects and technologies currently being learned', '100%'));
+  const stackAlt = `Tech stack tiles: ${used.join(', ')}` + (learning.length ? `; currently learning: ${learning.join(', ')}` : '');
+  p(picture('stack', stackAlt, '100%'));
   h('Recent commits');
   p(picture('about', 'Recent real git commits from my profile repository with short SHA, message, date and HEAD marker', '100%'));
   h('Competitive programming');
@@ -1778,6 +1779,9 @@ async function main() {
     { name: 'footer', make: (mode) => cardFooter(mode) },
   ];
 
+  const VDIR = path.join(CARDS_DIR, 'v');
+  fs.mkdirSync(VDIR, { recursive: true });
+  const validV = new Set();
   for (const { name, make } of defs) {
     files.push(name);
     for (const mode of modes) {
@@ -1785,6 +1789,13 @@ async function main() {
       const tags = checkSvg(`${name}-${mode}.svg`, svg);
       const out = path.join(CARDS_DIR, `${name}-${mode}.svg`);
       fs.writeFileSync(out, svg);
+      // Content-hashed copy for README: URL changes whenever the card changes,
+      // so GitHub's raw image cache cannot show an old card.
+      const hash = crypto.createHash('sha256').update(svg).digest('hex').slice(0, 8);
+      const vname = `${name}-${mode}.${hash}.svg`;
+      fs.writeFileSync(path.join(VDIR, vname), svg);
+      validV.add(vname);
+      CARD_V[`${name}-${mode}`] = `profile/cards/v/${vname}`;
       console.log(`${name}-${mode}.svg  ${(svg.length / 1024).toFixed(0)} KB  ${tags} tags  ok`);
     }
   }
@@ -1793,6 +1804,9 @@ async function main() {
   const valid = new Set(files.flatMap((f) => [`${f}-light.svg`, `${f}-dark.svg`]));
   for (const existing of fs.readdirSync(CARDS_DIR)) {
     if (existing.endsWith('.svg') && !valid.has(existing)) fs.unlinkSync(path.join(CARDS_DIR, existing));
+  }
+  for (const existing of fs.readdirSync(VDIR)) {
+    if (existing.endsWith('.svg') && !validV.has(existing)) fs.unlinkSync(path.join(VDIR, existing));
   }
 
   const readme = buildReadme(data);

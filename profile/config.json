@@ -4,13 +4,13 @@
   "cpRepo": "aaryanshlok0/cpp-journey",
   "codeforcesHandle": "aaryanshlok",
   "fullName": "Aaryan Shlok",
-  "role": "Full stack developer",
+  "role": "Python and C++ developer",
   "location": "Delhi, India",
   "avatar": "profile/avatar.jpg",
   "intro": {
-    "who": "I am Aaryan Shlok, a full stack developer from Delhi, India.",
+    "who": "I am Aaryan Shlok, a Python and C++ developer from Delhi, India.",
     "builds": "I build web apps and practical tools: a flood-rescue visual reasoning benchmark, a Next.js slide-deck app, and an automated competitive-programming stats dashboard.",
-    "exploring": "I am currently learning React, Node.js, and backend APIs with Express and MongoDB."
+    "exploring": "I am currently exploring data analysis and visualization with NumPy, Pandas, Matplotlib, and Seaborn."
   },
   "stack": {
     "used": ["Python", "C++", "NumPy", "Pandas", "Matplotlib", "Seaborn", "Git"],
