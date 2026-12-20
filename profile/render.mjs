@@ -1024,12 +1024,12 @@ async function cardCp(cp, mode) {
   const c = new Card(W, H, mode, 11500, 'Competitive programming stats from the Codeforces API and cpp-journey', { sample: cp.isSample });
   c.title('cp stats');
   c.sampleBadge();
-  c.text(146, 56, `codeforces @${cp.handle || cfg.codeforcesHandle} · source: ${cp.source || 'Codeforces API'} · ${cp.pipeline || 'cpp-journey'}`, { size: 12, fill: p.sub });
+    c.text(146, 56, `codeforces @${cp.handle || cfg.codeforcesHandle} · source: ${cp.source || 'Codeforces API'} · ${cp.pipeline || 'cpp-journey'}`, { size: 14, fill: p.sub });
   if (!cp.isSample) {
     const ut = `Updated ${fmtStamp(cp.fetchedAt)}`;
-    const bw = ut.length * 7.2 + 24;
-    c.rect(W - 40 - bw, 39, bw, 24, { rx: 12, fill: 'none', stroke: p.border });
-    c.text(W - 40 - bw / 2, 56, ut, { size: 12, fill: p.sub, anchor: 'middle' });
+    const bw = ut.length * 8.2 + 28;
+    c.rect(W - 40 - bw, 38, bw, 27, { rx: 13.5, fill: 'none', stroke: p.border });
+    c.text(W - 40 - bw / 2, 56.5, ut, { size: 13, fill: p.sub, anchor: 'middle' });
   }
 
   // 4 KPI tiles across the top.
@@ -1050,9 +1050,9 @@ async function cardCp(cp, mode) {
     const y = 78;
     c.open(`class="flip" style="--d:${100 + i * 110}ms"`);
     c.rect(x, y, kw, kh, { rx: 14, fill: p.tile, stroke: p.border });
-    c.text(x + 20, y + 26, k.label, { size: 12, fill: p.sub });
-    c.text(x + 20, y + 58, k.value, { size: 30, weight: 700, fill: k.hi ? p.accent : p.text });
-    c.text(x + kw - 18, y + 56, k.sub, { size: 12, fill: p.sub, anchor: 'end' });
+    c.text(x + 20, y + 26, k.label, { size: 14, fill: p.sub });
+    c.text(x + 20, y + 58, k.value, { size: 32, weight: 700, fill: k.hi ? p.accent : p.text });
+    c.text(x + kw - 18, y + 56, k.sub, { size: 13, fill: p.sub, anchor: 'end' });
     c.close();
   });
 
@@ -1062,10 +1062,10 @@ async function cardCp(cp, mode) {
   const gw = 720;
   const gh = 152;
   c.rect(gx, gy, gw, gh, { rx: 14, fill: p.tile, stroke: p.border });
-  c.text(gx + 22, gy + 26, [
+  c.text(gx + 22, gy + 27, [
     { t: '$ rating --history' },
     { t: ' _', fill: p.cyan, cls: 'cur' },
-  ], { size: 13, fill: p.sub, cls: 'fade', d: 350 });
+  ], { size: 15, fill: p.sub, cls: 'fade', d: 350 });
 
   if (hist.length >= 2) {
     const px0 = gx + 62;
@@ -1082,7 +1082,7 @@ async function cardCp(cp, mode) {
       const ly = py1 - t * (py1 - py0);
       const val = Math.round(minR + t * span);
       c.raw(`<line x1="${px0}" y1="${r(ly)}" x2="${px1}" y2="${r(ly)}" stroke="${p.border}" stroke-dasharray="3 4"/>`);
-      c.text(px0 - 12, ly + 4, String(val), { size: 10, fill: p.sub, anchor: 'end' });
+      c.text(px0 - 12, ly + 4, String(val), { size: 11, fill: p.sub, anchor: 'end' });
     });
     const pts = hist.map((h, i) => ({
       x: plotX0 + (i / (hist.length - 1)) * (plotX1 - plotX0),
@@ -1106,13 +1106,13 @@ async function cardCp(cp, mode) {
         cls: isLast ? 'sq pulseNode' : 'sq',
         d,
       });
-      c.text(pt.x, pt.y - 12, String(pt.rating), { size: 11, weight: 700, fill: p.text, anchor: 'middle', cls: 'fade', d: d + 40 });
+      c.text(pt.x, pt.y - 12, String(pt.rating), { size: 13, weight: 700, fill: p.text, anchor: 'middle', cls: 'fade', d: d + 40 });
       const shortName = String(pt.contest || '')
         .replace(/Educational Codeforces Round /i, 'Edu ')
         .replace(/Codeforces Round /i, 'R')
         .replace(/\s*\(.*?\)/g, '')
         .trim();
-      c.text(pt.x, py1 + 18, shortName, { size: 10, fill: p.sub, anchor: 'middle', cls: 'fade', d: d + 40 });
+      c.text(pt.x, py1 + 19, shortName, { size: 12, fill: p.sub, anchor: 'middle', cls: 'fade', d: d + 40 });
     });
   } else {
     c.text(gx + gw / 2, gy + gh / 2 + 6, 'No rated contests yet', {
@@ -1134,7 +1134,7 @@ async function cardCp(cp, mode) {
   const wa = subs.filter((s) => s.verdict === 'WRONG_ANSWER').length;
   const other = Math.max(0, totalSubs - ac - wa);
   c.raw(`<circle class="pulseNode" style="--d:400ms" cx="${vx + 16}" cy="${vy + 22}" r="3.2" fill="${p.cyan}" opacity="0.9"/>`);
-  c.text(vx + 28, vy + 26, `verdicts (${totalSubs} recent)`, { size: 13, fill: p.sub, cls: 'fade', d: 400 });
+  c.text(vx + 28, vy + 27, `verdicts (${totalSubs} recent)`, { size: 15, fill: p.sub, cls: 'fade', d: 400 });
 
   const bars = [
     { label: 'AC', count: ac, color: p.ramp[4] },
@@ -1148,14 +1148,14 @@ async function cardCp(cp, mode) {
     const rowY = vy + 56 + bi * 32;
     const pctVal = totalSubs ? Math.round((b.count / totalSubs) * 100) : 0;
     const filled = totalSubs ? Math.max(b.count ? 1 : 0, Math.round((b.count / totalSubs) * maxCells)) : 0;
-    c.text(vx + 22, rowY + 9, b.label, { size: 12, weight: 700, fill: p.text });
+    c.text(vx + 22, rowY + 9, b.label, { size: 14, weight: 700, fill: p.text });
     for (let k = 0; k < maxCells; k++) {
       c.sq(vx + 86 + k * (cellS + cellG), rowY - 1, cellS, k < filled ? b.color : p.empty, {
         rx: 2,
         d: 500 + bi * 120 + k * 28,
       });
     }
-    c.text(vx + vw - 22, rowY + 9, `${b.count} (${pctVal}%)`, { size: 11, fill: p.sub, anchor: 'end' });
+    c.text(vx + vw - 22, rowY + 9, `${b.count} (${pctVal}%)`, { size: 13, fill: p.sub, anchor: 'end' });
   });
 
   return c.build();
@@ -1209,11 +1209,11 @@ async function cardStats(data, mode) {
       c.raw(`<rect class="pulseNode" style="--d:${i * 240}ms" x="${r(bx)}" y="${r(topY)}" width="${towerW}" height="3.5" rx="1.75" fill="${p.cyan}" opacity="0.9"/>`);
     }
     const numY = baselineY - (n > 0 ? n * blockStep : 0) - 12;
-    c.text(cx, numY, String(v), { size: 24, weight: 700, fill: p.text, anchor: 'middle', cls: 'fade', d: 260 + i * 70 + n * 36 });
-    c.text(cx, 318, it.label, { size: 14, fill: p.text, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
-    c.text(cx, 336, it.period, { size: 11, fill: p.sub, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
+    c.text(cx, numY, String(v), { size: 26, weight: 700, fill: p.text, anchor: 'middle', cls: 'fade', d: 260 + i * 70 + n * 36 });
+    c.text(cx, 318, it.label, { size: 16, weight: 700, fill: p.text, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
+    c.text(cx, 339, it.period, { size: 10.5, fill: p.sub, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
   });
-  c.text(40, 364, `Source: GitHub GraphQL · Updated ${fmtStamp(data.fetchedAt)}`, { size: 10, fill: p.sub, cls: 'fade', d: 500 });
+  c.text(40, 366, `Source: GitHub GraphQL · Updated ${fmtStamp(data.fetchedAt)}`, { size: 11, fill: p.sub, cls: 'fade', d: 500 });
   return c.build();
 }
 
@@ -1256,10 +1256,10 @@ async function cardLanguages(data, mode) {
     const d = 500 + i * 90;
     c.sq(legendX, y - 12, 12, colors.get(s.name), { rx: 3, d: 220 + 40 });
     const name = s.name.length > 17 ? s.name.slice(0, 15) + '..' : s.name;
-    c.text(legendX + 22, y, name, { size: 15, fill: p.text, cls: 'fade', d });
-    c.text(594, y, s.pct + '%', { size: 15, weight: 700, fill: p.sub, anchor: 'end', cls: 'fade', d });
+    c.text(legendX + 22, y, name, { size: 17, weight: 700, fill: p.text, cls: 'fade', d });
+    c.text(594, y, s.pct + '%', { size: 17, weight: 700, fill: p.sub, anchor: 'end', cls: 'fade', d });
   });
-  c.text(40, 364, `Share of GitHub language bytes (public non-fork repos) · Updated ${fmtStamp(data.fetchedAt)}`, { size: 10, fill: p.sub, cls: 'fade', d: 500 });
+  c.text(40, 366, `Share of GitHub language bytes (public non-fork repos) · Updated ${fmtStamp(data.fetchedAt)}`, { size: 11, fill: p.sub, cls: 'fade', d: 500 });
   return c.build();
 }
 
@@ -1372,7 +1372,7 @@ async function cardStreak(data, mode) {
     st.longest.start && st.longest.end ? `${fmtShort(st.longest.start)} - ${fmtShort(st.longest.end)}` : '-',
     { size: 12, fill: p.sub, d: streakDelay }
   );
-  c.text(40, 346, `Source: GitHub contribution calendar (past 12 months) · Updated ${fmtStamp(data.fetchedAt)}`, { size: 10, fill: p.sub, cls: 'fade', d: 500 });
+  c.text(40, 346, `Source: GitHub contribution calendar (past 12 months) · Updated ${fmtStamp(data.fetchedAt)}`, { size: 11, fill: p.sub, cls: 'fade', d: 500 });
   return c.build();
 }
 
