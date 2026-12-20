@@ -17,8 +17,13 @@ body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;backgrou
 .section.light .label{color:#656D76}
 .section.dark .label{color:#8B949E}
 .md{width:880px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:10px}
-.md > a{display:block;width:100%}
-.md img{display:block;width:100%;height:auto;max-width:100%}
+.md img{display:block;height:auto;max-width:100%}
+.row{display:flex;width:100%;gap:1%;justify-content:center;flex-wrap:wrap}
+.row img,.row a{width:49%}
+.row a img{width:100%}
+.links{display:flex;width:100%;gap:2%;justify-content:center}
+.links a{width:45%}
+.links img{width:100%}
 </style>
 </head>
 <body>
@@ -27,35 +32,27 @@ body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;backgrou
   <div class="section dark"><div class="label">Dark mode</div><div class="md">
 <img src="profile/cards/header-dark.svg" alt="Header: my name and face in squares">
 <img src="profile/cards/about-dark.svg" alt="About me as a git log">
-<a href="https://github.com/aaryanshlok0/cpp-journey"><img src="profile/cards/cp-dark.svg" alt="Competitive programming stats from cpp-journey"></a>
-<img src="profile/cards/stats-dark.svg" alt="GitHub stats as towers of blocks">
-<img src="profile/cards/languages-dark.svg" alt="Languages: 100 squares">
+<a href="https://github.com/aaryanshlok0/cpp-journey" style="width:100%"><img src="profile/cards/cp-dark.svg" alt="Competitive programming stats from cpp-journey"></a>
+<div class="row"><img src="profile/cards/stats-dark.svg" alt="GitHub stats as towers of blocks"><img src="profile/cards/languages-dark.svg" alt="Languages: 100 squares"></div>
 <img src="profile/cards/streak-dark.svg" alt="My contributions and streaks">
 <img src="profile/cards/stack-dark.svg" alt="stack">
 <img src="profile/cards/projects-heading-dark.svg" alt="Projects">
-<a href="https://github.com/aaryanshlok0/FloodMap"><img src="profile/cards/project-1-dark.svg" alt="project-1"></a>
-<a href="https://github.com/aaryanshlok0/Abandoned-Silence"><img src="profile/cards/project-2-dark.svg" alt="project-2"></a>
-<a href="https://github.com/aaryanshlok0/cpp-journey"><img src="profile/cards/project-3-dark.svg" alt="project-3"></a>
-<a href="https://github.com/aaryanshlok0/python-mini-projects"><img src="profile/cards/project-4-dark.svg" alt="project-4"></a>
-<a href="https://github.com/aaryanshlok0"><img src="profile/cards/link-github-dark.svg" alt="link-github"></a>
-<a href="mailto:aaryanshlok03@gmail.com"><img src="profile/cards/link-email-dark.svg" alt="link-email"></a>
+<div class="row"><a href="https://github.com/aaryanshlok0/FloodMap"><img src="profile/cards/project-1-dark.svg" alt="project-1"></a><a href="https://github.com/aaryanshlok0/Abandoned-Silence"><img src="profile/cards/project-2-dark.svg" alt="project-2"></a></div>
+<div class="row"><a href="https://github.com/aaryanshlok0/cpp-journey"><img src="profile/cards/project-3-dark.svg" alt="project-3"></a><a href="https://github.com/aaryanshlok0/python-mini-projects"><img src="profile/cards/project-4-dark.svg" alt="project-4"></a></div>
+<div class="links"><a href="https://github.com/aaryanshlok0"><img src="profile/cards/link-github-dark.svg" alt="link-github"></a><a href="mailto:aaryanshlok03@gmail.com"><img src="profile/cards/link-email-dark.svg" alt="link-email"></a></div>
 <img src="profile/cards/footer-dark.svg" alt="git push origin main">
   </div></div>
   <div class="section light"><div class="label">Light mode</div><div class="md">
 <img src="profile/cards/header-light.svg" alt="Header: my name and face in squares">
 <img src="profile/cards/about-light.svg" alt="About me as a git log">
-<a href="https://github.com/aaryanshlok0/cpp-journey"><img src="profile/cards/cp-light.svg" alt="Competitive programming stats from cpp-journey"></a>
-<img src="profile/cards/stats-light.svg" alt="GitHub stats as towers of blocks">
-<img src="profile/cards/languages-light.svg" alt="Languages: 100 squares">
+<a href="https://github.com/aaryanshlok0/cpp-journey" style="width:100%"><img src="profile/cards/cp-light.svg" alt="Competitive programming stats from cpp-journey"></a>
+<div class="row"><img src="profile/cards/stats-light.svg" alt="GitHub stats as towers of blocks"><img src="profile/cards/languages-light.svg" alt="Languages: 100 squares"></div>
 <img src="profile/cards/streak-light.svg" alt="My contributions and streaks">
 <img src="profile/cards/stack-light.svg" alt="stack">
 <img src="profile/cards/projects-heading-light.svg" alt="Projects">
-<a href="https://github.com/aaryanshlok0/FloodMap"><img src="profile/cards/project-1-light.svg" alt="project-1"></a>
-<a href="https://github.com/aaryanshlok0/Abandoned-Silence"><img src="profile/cards/project-2-light.svg" alt="project-2"></a>
-<a href="https://github.com/aaryanshlok0/cpp-journey"><img src="profile/cards/project-3-light.svg" alt="project-3"></a>
-<a href="https://github.com/aaryanshlok0/python-mini-projects"><img src="profile/cards/project-4-light.svg" alt="project-4"></a>
-<a href="https://github.com/aaryanshlok0"><img src="profile/cards/link-github-light.svg" alt="link-github"></a>
-<a href="mailto:aaryanshlok03@gmail.com"><img src="profile/cards/link-email-light.svg" alt="link-email"></a>
+<div class="row"><a href="https://github.com/aaryanshlok0/FloodMap"><img src="profile/cards/project-1-light.svg" alt="project-1"></a><a href="https://github.com/aaryanshlok0/Abandoned-Silence"><img src="profile/cards/project-2-light.svg" alt="project-2"></a></div>
+<div class="row"><a href="https://github.com/aaryanshlok0/cpp-journey"><img src="profile/cards/project-3-light.svg" alt="project-3"></a><a href="https://github.com/aaryanshlok0/python-mini-projects"><img src="profile/cards/project-4-light.svg" alt="project-4"></a></div>
+<div class="links"><a href="https://github.com/aaryanshlok0"><img src="profile/cards/link-github-light.svg" alt="link-github"></a><a href="mailto:aaryanshlok03@gmail.com"><img src="profile/cards/link-email-light.svg" alt="link-email"></a></div>
 <img src="profile/cards/footer-light.svg" alt="git push origin main">
   </div></div>
 </div>

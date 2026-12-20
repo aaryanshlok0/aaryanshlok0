@@ -1194,9 +1194,9 @@ async function cardStats(data, mode) {
       c.raw(`<rect class="pulseNode" style="--d:${i * 240}ms" x="${r(bx)}" y="${r(topY)}" width="${towerW}" height="3.5" rx="1.75" fill="${p.cyan}" opacity="0.9"/>`);
     }
     const numY = baselineY - (n > 0 ? n * blockStep : 0) - 12;
-    c.text(cx, numY, String(v), { size: 22, weight: 700, fill: p.text, anchor: 'middle', cls: 'fade', d: 260 + i * 70 + n * 36 });
-    c.text(cx, 317, it.label, { size: 13, fill: p.text, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
-    c.text(cx, 334, it.period, { size: 10, fill: p.sub, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
+    c.text(cx, numY, String(v), { size: 24, weight: 700, fill: p.text, anchor: 'middle', cls: 'fade', d: 260 + i * 70 + n * 36 });
+    c.text(cx, 318, it.label, { size: 14, fill: p.text, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
+    c.text(cx, 336, it.period, { size: 11, fill: p.sub, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
   });
   c.text(40, 364, `Source: GitHub GraphQL · Updated ${fmtStamp(data.fetchedAt)}`, { size: 10, fill: p.sub, cls: 'fade', d: 500 });
   return c.build();
@@ -1241,8 +1241,8 @@ async function cardLanguages(data, mode) {
     const d = 500 + i * 90;
     c.sq(legendX, y - 12, 12, colors.get(s.name), { rx: 3, d: 220 + 40 });
     const name = s.name.length > 17 ? s.name.slice(0, 15) + '..' : s.name;
-    c.text(legendX + 22, y, name, { size: 14, fill: p.text, cls: 'fade', d });
-    c.text(594, y, s.pct + '%', { size: 14, weight: 700, fill: p.sub, anchor: 'end', cls: 'fade', d });
+    c.text(legendX + 22, y, name, { size: 15, fill: p.text, cls: 'fade', d });
+    c.text(594, y, s.pct + '%', { size: 15, weight: 700, fill: p.sub, anchor: 'end', cls: 'fade', d });
   });
   c.text(40, 364, `Share of GitHub language bytes (public non-fork repos) · Updated ${fmtStamp(data.fetchedAt)}`, { size: 10, fill: p.sub, cls: 'fade', d: 500 });
   return c.build();
@@ -1413,17 +1413,17 @@ async function cardProject(proj, index, mode) {
   );
   c.sampleBadge(594, 32);
   c.raw(`<circle class="pulseNode" style="--d:${index * 260}ms" cx="23" cy="52" r="3" fill="${p.accent}" opacity="0.9"/>`);
-  c.text(36, 60, proj.name, { size: 24, weight: 700, fill: p.text, cls: 'fade', d: base });
+  c.text(36, 60, proj.name, { size: 26, weight: 700, fill: p.text, cls: 'fade', d: base });
   const meta = [proj.language, `${proj.stars} stars`].filter(Boolean).join(' · ');
-  const mw = meta.length * 7.6;
-  c.text(594, 58, meta, { size: 13, fill: p.sub, anchor: 'end', cls: 'fade', d: base + 40 });
+  const mw = meta.length * 8.2;
+  c.text(594, 58, meta, { size: 14, fill: p.sub, anchor: 'end', cls: 'fade', d: base + 40 });
   if (proj.language) {
     c.sq(594 - mw - 16, 48, 10, styleColor(proj.language, mode), { rx: 3, cls: 'fade', d: base + 40 });
   }
   const description = proj.description || 'No description on GitHub yet.';
-  const lines = wrapText(description, 68, 2);
+  const lines = wrapText(description, 62, 2);
   lines.forEach((line, i) => {
-    c.text(36, 96 + i * 23, line, { size: 14, fill: p.sub, cls: 'fade', d: base + 70 });
+    c.text(36, 96 + i * 23, line, { size: 15, fill: p.sub, cls: 'fade', d: base + 70 });
   });
   let x = 36;
   const tags = (proj.tags || []).slice(0, 3);
@@ -1432,7 +1432,7 @@ async function cardProject(proj, index, mode) {
     if (x + tw > 510) return;
     c.open(`class="fade" style="--d:${base + 130 + i * 50}ms"`);
     c.rect(x, 138, tw, 24, { rx: 12, fill: p.tile, stroke: p.border });
-    c.text(x + 11, 155, tag, { size: 12, fill: p.sub });
+    c.text(x + 11, 155, tag, { size: 13, fill: p.sub });
     c.close();
     x += tw + 8;
   });
@@ -1611,16 +1611,17 @@ function buildReadme(data) {
     `<a href="https://github.com/${esc(cpRepo)}">${picture('cp', 'Codeforces stats from cpp-journey: rating, maximum rating, solved count, contests and recent verdicts', '100%')}</a>`
   );
   h('GitHub activity');
-  p(picture('stats', 'GitHub stats as towers of blocks: commits, pull requests and issues for the past 12 months, plus all-time stars, repos and followers', '100%'));
-  p(picture('languages', 'Languages: 100 squares, each square is 1% of the language bytes in my public repositories', '100%'));
+  p(
+    `${picture('stats', 'GitHub stats as towers of blocks: commits, pull requests and issues for the past 12 months, plus all-time stars, repos and followers', '49%')}${picture('languages', 'Languages: 100 squares, each square is 1% of the language bytes in my public repositories', '49%')}`
+  );
   p(picture('streak', 'My GitHub contributions for the past 12 months with the longest and current streak', '100%'));
   h('Featured projects');
   p(picture('projects-heading', `Featured projects (${data.projects.length} repositories)`, '100%'));
   const projHtml = data.projects.slice(0, 4).map((proj, i) => {
     const alt = `${proj.name}: ${proj.description || 'project on GitHub'} (${proj.language || 'code'}, ${proj.stars} stars)`;
-    return `<a href="${esc(proj.url)}">${picture(`project-${i + 1}`, alt, '100%')}</a>`;
+    return `<a href="${esc(proj.url)}">${picture(`project-${i + 1}`, alt, '49%')}</a>`;
   });
-  for (const item of projHtml) p(item);
+  for (let i = 0; i < projHtml.length; i += 2) p(projHtml.slice(i, i + 2).join(''));
   for (const proj of data.projects.slice(0, 4)) {
     const desc = proj.description || 'No description on GitHub yet.';
     const meta = [proj.language, `${proj.stars} stars`].filter(Boolean).join(' · ');
@@ -1631,7 +1632,7 @@ function buildReadme(data) {
   h('Connect');
   const links = linkList();
   if (links.length) {
-    for (const l of links) p(`<a href="${esc(l.url)}">${picture(`link-${l.key}`, `Connect on ${l.label}`, '100%')}</a>`);
+    p(links.map((l) => `<a href="${esc(l.url)}">${picture(`link-${l.key}`, `Connect on ${l.label}`, '45%')}</a>`).join(''));
     lines.push(links.map((l) => `[${l.label}](${l.url})`).join(' · '), '');
   }
   p(picture('footer', 'git push origin main, a progress bar of squares, then Everything up-to-date', '100%'));
@@ -1654,8 +1655,13 @@ body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;backgrou
 .section.light .label{color:#656D76}
 .section.dark .label{color:#8B949E}
 .md{width:880px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:10px}
-.md > a{display:block;width:100%}
-.md img{display:block;width:100%;height:auto;max-width:100%}
+.md img{display:block;height:auto;max-width:100%}
+.row{display:flex;width:100%;gap:1%;justify-content:center;flex-wrap:wrap}
+.row img,.row a{width:49%}
+.row a img{width:100%}
+.links{display:flex;width:100%;gap:2%;justify-content:center}
+.links a{width:45%}
+.links img{width:100%}
 `;
   const rowDate = new Date().toISOString().slice(0, 10);
   // Build the rows in the same layout as README, with explicit mode images.
@@ -1668,16 +1674,17 @@ body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;backgrou
     parts.push(img('header', mode));
     parts.push(img('about', mode));
     const cpRepo = cfg.cpRepo || `${cfg.username}/cpp-journey`;
-    parts.push(`<a href="https://github.com/${esc(cpRepo)}">${img('cp', mode)}</a>`);
-    parts.push(img('stats', mode));
-    parts.push(img('languages', mode));
+    parts.push(`<a href="https://github.com/${esc(cpRepo)}" style="width:100%">${img('cp', mode)}</a>`);
+    parts.push(`<div class="row">${img('stats', mode)}${img('languages', mode)}</div>`);
     parts.push(img('streak', mode));
     parts.push(img('stack', mode));
     parts.push(img('projects-heading', mode));
     const projs = data.projects.slice(0, 4);
-    for (let i = 0; i < projs.length; i++) parts.push(projImg(i, mode));
+    for (let i = 0; i < projs.length; i += 2) {
+      parts.push(`<div class="row">${projImg(i, mode)}${i + 1 < projs.length ? projImg(i + 1, mode) : ''}</div>`);
+    }
     if (links.length) {
-      for (const l of links) parts.push(`<a href="${esc(l.url)}">${img(`link-${l.key}`, mode)}</a>`);
+      parts.push(`<div class="links">${links.map((l) => `<a href="${esc(l.url)}">${img(`link-${l.key}`, mode)}</a>`).join('')}</div>`);
     }
     parts.push(img('footer', mode));
     return parts.join('\n');
