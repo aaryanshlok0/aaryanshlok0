@@ -1200,6 +1200,7 @@ async function cardStats(data, mode) {
   const hMax = 156;
   const maxV = Math.max(1, ...items.map((it) => it.value || 0));
   c.rect(innerX, baselineY, innerW, 2, { rx: 1, fill: p.border });
+  const towers = [];
   items.forEach((it, i) => {
     const cx = innerX + stepX * (i + 0.5);
     const v = Math.max(0, it.value || 0);
@@ -1216,6 +1217,7 @@ async function cardStats(data, mode) {
         d: 260 + i * 70 + k * 36,
       });
     }
+    towers.push({ x: cx, y: n > 0 ? baselineY - blockH - (n - 1) * blockStep - 5 + 1.75 : baselineY - 4 });
     if (n > 0) {
       const topY = baselineY - blockH - (n - 1) * blockStep - 5;
       c.raw(`<rect class="pulseNode" style="--d:${i * 240}ms" x="${r(bx)}" y="${r(topY)}" width="${towerW}" height="3.5" rx="1.75" fill="${p.cyan}" opacity="0.9"/>`);
@@ -1225,6 +1227,36 @@ async function cardStats(data, mode) {
     c.text(cx, 318, it.label, { size: 16, weight: 700, fill: p.text, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
     c.text(cx, 339, it.period, { size: 10.5, fill: p.sub, anchor: 'middle', cls: 'fade', d: 180 + i * 50 });
   });
+  // A small comet with a short trail hops across the tower caps, like the streak card.
+  if (towers.length >= 2) {
+    const n = towers.length;
+    const dur = 7200;
+    const seg = 100 / n;
+    const tf = (t) => `translate(${r(t.x)}px,${r(t.y)}px)`;
+    let stops = `0%{transform:${tf(towers[0])};opacity:0}`;
+    stops += `1.5%{transform:${tf(towers[0])};opacity:1}`;
+    towers.forEach((t, i) => {
+      const t0 = i * seg;
+      const hold = t0 + seg * 0.55;
+      if (i > 0) stops += `${t0.toFixed(2)}%{transform:${tf(t)};opacity:1}`;
+      stops += `${hold.toFixed(2)}%{transform:${tf(t)};opacity:1}`;
+    });
+    const fadeAt = Math.min(99.2, (n - 1) * seg + seg * 0.55 + 0.6);
+    stops += `${fadeAt.toFixed(2)}%{transform:${tf(towers[n - 1])};opacity:1}`;
+    stops += `100%{transform:${tf(towers[n - 1])};opacity:0}`;
+    c.defs.push(
+      `<filter id="sparkGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`
+    );
+    c.extraCss +=
+      `@keyframes statsSpark{${stops}}` +
+      `.statsSpark{animation:statsSpark ${dur}ms linear infinite;opacity:0}` +
+      `.statsSparkCore{transform-box:fill-box;transform-origin:center;animation:pulseNode 900ms ease-in-out infinite}`;
+    c.raw(
+      `<g class="statsSpark"><circle r="7" fill="${p.cyan}" opacity="0.2" filter="url(#sparkGlow)"/><circle class="statsSparkCore" r="2.6" fill="${p.text}"/></g>` +
+        `<g class="statsSpark" style="animation-delay:-110ms"><circle r="1.8" fill="${p.cyan}" opacity="0.5"/></g>` +
+        `<g class="statsSpark" style="animation-delay:-220ms"><circle r="1.4" fill="${p.cyan}" opacity="0.28"/></g>`
+    );
+  }
   c.text(40, 366, `Source: GitHub GraphQL · Updated ${fmtStamp(data.fetchedAt)}`, { size: 11, fill: p.sub, cls: 'fade', d: 500 });
   return c.build();
 }
