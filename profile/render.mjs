@@ -1287,14 +1287,19 @@ async function cardStreak(data, mode) {
   const weeks = data.calendar.weeks;
   const st = calendarStats(data.calendar);
   const longestDates = new Set();
+  const longestCells = [];
   if (st.longest.start && st.longest.end) {
     let inStreak = false;
-    for (const week of weeks)
-      for (const day of week) {
+    weeks.forEach((week, wi) =>
+      week.forEach((day, di) => {
         if (day.date === st.longest.start) inStreak = true;
-        if (inStreak && day.count > 0) longestDates.add(day.date);
+        if (inStreak && day.count > 0) {
+          longestDates.add(day.date);
+          longestCells.push({ wi, di });
+        }
         if (day.date === st.longest.end) inStreak = false;
-      }
+      })
+    );
   }
   const cell = 12;
   const gap = 4;
@@ -1333,6 +1338,41 @@ async function cardStreak(data, mode) {
     `@keyframes streakScan{0%{transform:translateX(0);opacity:0}6%{opacity:.5}68%{transform:translateX(${gridW - 34}px);opacity:.5}78%,100%{transform:translateX(${gridW - 34}px);opacity:0}}` +
     `.streakScan{animation:streakScan 7000ms linear infinite}`;
   c.raw(`<rect class="streakScan" x="${x0}" y="${y0 - 4}" width="34" height="${gridH + 8}" fill="url(#streakSweep)" opacity="0"/>`);
+
+  // A glowing comet hops from day to day along the longest streak, with a short trail.
+  if (longestCells.length >= 2) {
+    const n = longestCells.length;
+    const dur = Math.min(11000, Math.max(5000, n * 260));
+    const seg = 100 / n;
+    const pos = (cel) => [r(x0 + cel.wi * gstep + cell / 2), r(y0 + cel.di * gstep + cell / 2)];
+    const tf = (cel) => {
+      const [x, y] = pos(cel);
+      return `translate(${x}px,${y}px)`;
+    };
+    let stops = `0%{transform:${tf(longestCells[0])};opacity:0}`;
+    stops += `1.5%{transform:${tf(longestCells[0])};opacity:1}`;
+    longestCells.forEach((cel, i) => {
+      const t0 = i * seg;
+      const hold = t0 + seg * 0.55;
+      if (i > 0) stops += `${t0.toFixed(2)}%{transform:${tf(cel)};opacity:1}`;
+      stops += `${hold.toFixed(2)}%{transform:${tf(cel)};opacity:1}`;
+    });
+    const fadeAt = Math.min(99.2, (n - 1) * seg + seg * 0.55 + 0.6);
+    stops += `${fadeAt.toFixed(2)}%{transform:${tf(longestCells[n - 1])};opacity:1}`;
+    stops += `100%{transform:${tf(longestCells[n - 1])};opacity:0}`;
+    c.defs.push(
+      `<filter id="sparkGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`
+    );
+    c.extraCss +=
+      `@keyframes streakSpark{${stops}}` +
+      `.streakSpark{animation:streakSpark ${dur}ms linear infinite;opacity:0}` +
+      `.streakSparkCore{transform-box:fill-box;transform-origin:center;animation:pulseNode 900ms ease-in-out infinite}`;
+    c.raw(
+      `<g class="streakSpark"><circle r="8" fill="${p.cyan}" opacity="0.22" filter="url(#sparkGlow)"/><circle class="streakSparkCore" r="3" fill="${p.text}"/></g>` +
+        `<g class="streakSpark" style="animation-delay:-110ms"><circle r="2" fill="${p.cyan}" opacity="0.55"/></g>` +
+        `<g class="streakSpark" style="animation-delay:-220ms"><circle r="1.5" fill="${p.cyan}" opacity="0.3"/></g>`
+    );
+  }
   let liveDay = null;
   for (let wi = weeks.length - 1; wi >= 0 && !liveDay; wi--) {
     for (let di = weeks[wi].length - 1; di >= 0; di--) {
