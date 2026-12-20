@@ -53,15 +53,15 @@ const PAL = {
     sub: '#8B949E',
     tile: '#161B22',
     empty: '#161B22',
-    ramp: ['#161B22', '#0B2D52', '#1B4E85', '#2F81F7', '#79C0FF'],
+    ramp: ['#161B22', '#123B3A', '#1B5E5A', '#2A9D8F', '#5EEAD4'],
     face: ['#1C2430', '#2A3644', '#3B4A5E', '#4E6077', '#687C94', '#8BA0B8', '#B6C6D8'],
-    accent: '#58A6FF',
-    secondary: '#79C0FF',
-    cyan: '#39D9E6',
-    glow: '#58A6FF',
+    accent: '#5EEAD4',
+    secondary: '#7DD3FC',
+    cyan: '#C4B5FD',
+    glow: '#5EEAD4',
     icon: '#8B949E',
-    iconHover: '#58A6FF',
-    langShades: ['#58A6FF', '#79C0FF', '#39D9E6', '#1F6FEB', '#6CB6FF', '#2F81F7'],
+    iconHover: '#5EEAD4',
+    langShades: ['#5EEAD4', '#7DD3FC', '#C4B5FD', '#2DD4BF', '#A5F3FC', '#38BDF8'],
     pac: '#F0D95C',
     scan: '#000000',
     scanOpacity: 0.12,
@@ -1628,8 +1628,8 @@ function buildPreview(files, data) {
   const css = `
 body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#010409;color:#8B949E}
 .top{position:sticky;top:0;z-index:2;background:#161B22;border-bottom:1px solid #30363D;padding:10px 16px;display:flex;gap:16px;align-items:center;font-size:14px;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;color:#E6EDF3}
-.top strong{color:#58A6FF;font-weight:700}
-.top a{color:#58A6FF}
+.top strong{color:#5EEAD4;font-weight:700}
+.top a{color:#5EEAD4}
 .wrap{padding:24px 0 48px}
 .section{padding:24px 0}
 .section.dark{background:#0D1117}
