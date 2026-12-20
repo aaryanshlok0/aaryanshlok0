@@ -1534,16 +1534,16 @@ async function cardStack(mode) {
   const p = PAL[mode];
   const cols = 8;
   const tileW = 136;
-  const tileH = 104;
+  const tileH = 118;
   const gapX = 16;
   const gapY = 16;
   const sections = [
     { label: 'used in projects', items: (cfg.stack?.used || []).slice(0, 16) },
     { label: 'currently learning', items: (cfg.stack?.learning || []).slice(0, 16) },
   ].filter((s) => s.items.length);
-  let H = 84;
-  for (const sec of sections) H += 26 + Math.ceil(sec.items.length / cols) * (tileH + gapY) + 8;
-  H += 10;
+  let H = 88;
+  for (const sec of sections) H += 32 + Math.ceil(sec.items.length / cols) * (tileH + gapY) + 10;
+  H += 6;
   const c = new Card(W, H, mode, 12000, 'Tech stack: technologies used in projects and currently learning', { sample: DEMO });
   c.title('stack');
   c.sampleBadge();
@@ -1551,24 +1551,24 @@ async function cardStack(mode) {
   let y = 84;
   let ti = 0;
   for (const sec of sections) {
-    c.text(40, y + 14, sec.label, { size: 13, weight: 700, fill: p.sub, cls: 'fade', d: 100 + ti * 30 });
-    y += 26;
+    c.text(40, y + 16, sec.label, { size: 18, weight: 700, fill: p.secondary, cls: 'fade', d: 100 + ti * 30 });
+    y += 32;
     sec.items.forEach((tool, i) => {
       const x = 40 + (i % cols) * (tileW + gapX);
       const ty = y + Math.floor(i / cols) * (tileH + gapY);
       c.open(`class="flip tile" style="--d:${120 + ti * 130}ms"`);
       c.rect(x, ty, tileW, tileH, { rx: 16, fill: p.tile, stroke: p.border });
       const iconKey = STACK_ICONS[tool];
-      const size = 36;
+      const size = 42;
       c.icon(iconKey, tool, x + (tileW - size) / 2, ty + 16, size, p.icon);
-      c.text(x + tileW / 2, ty + 84, tool, { size: 12, fill: p.text, anchor: 'middle' });
+      c.text(x + tileW / 2, ty + 100, tool, { size: 16, weight: 700, fill: p.text, anchor: 'middle' });
       c.raw(
         `<circle class="pulseNode" style="--d:${(ti * 170) % 1700}ms" cx="${r(x + tileW - 14)}" cy="${r(ty + 14)}" r="2.4" fill="${sec.label === 'currently learning' ? p.cyan : p.accent}" opacity="0.85"/>`
       );
       c.close();
       ti++;
     });
-    y += Math.ceil(sec.items.length / cols) * (tileH + gapY) + 8;
+    y += Math.ceil(sec.items.length / cols) * (tileH + gapY) + 10;
   }
   return c.build();
 }
