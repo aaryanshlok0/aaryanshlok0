@@ -757,6 +757,19 @@ async function cardHeader(mode, av) {
     }
   }
 
+  // One light sweep across the portrait keeps it alive without 1,600 per-square loops.
+  const portraitW = 40 * step - 1;
+  c.defs.push(
+    `<clipPath id="portraitClip"><rect x="${ax}" y="${ay}" width="${portraitW}" height="${portraitW}" rx="4"/></clipPath>` +
+      `<linearGradient id="portraitSweepGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p.glow}" stop-opacity="0"/><stop offset=".5" stop-color="${p.glow}" stop-opacity=".42"/><stop offset="1" stop-color="${p.glow}" stop-opacity="0"/></linearGradient>`
+  );
+  c.extraCss +=
+    `@keyframes portraitSweep{0%{transform:translateX(-120px);opacity:0}8%{opacity:.85}74%{transform:translateX(${portraitW + 40}px);opacity:.85}82%,100%{transform:translateX(${portraitW + 40}px);opacity:0}}` +
+    `.portraitSweep{animation:portraitSweep 6200ms linear infinite}`;
+  c.raw(
+    `<g clip-path="url(#portraitClip)"><rect class="portraitSweep" x="${ax}" y="${ay}" width="110" height="${portraitW}" fill="url(#portraitSweepGrad)" opacity="0"/></g>`
+  );
+
   // Delicate corner brackets around the 40x40 portrait.
   const bx0 = ax - 10;
   const by0 = ay - 10;
