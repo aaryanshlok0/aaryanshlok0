@@ -408,7 +408,7 @@ async function cardCss(chars, dur, extra) {
     `.cardGlow{animation:edgeGlow 5200ms ease-in-out infinite}` +
     KEYFRAMES +
     extra +
-    `@media (prefers-reduced-motion:reduce){.sq,.fade,.drop,.flip,.pacMove,.jawTop,.jawBot,.nm,.pl,.cur,.pulseNode,.cardGlow,.langWave,.branchPacket,.streakScan{animation:none!important}.pacMove{opacity:0!important}.nm{opacity:1!important}.pl{opacity:.55!important}.langWave{opacity:0!important}.cpLine{animation:none!important;stroke-dashoffset:0!important;opacity:1!important}}`
+    `@media (prefers-reduced-motion:reduce){.cardGlow{animation:none!important}}`
   );
 }
 
