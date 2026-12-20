@@ -147,6 +147,10 @@ const STACK_ICONS = {
   TypeScript: 'siTypescript',
   'C++': 'siCplusplus',
   C: 'siC',
+  NumPy: 'siNumpy',
+  Pandas: 'siPandas',
+  Matplotlib: 'matplotlib',
+  Seaborn: 'seaborn',
   React: 'siReact',
   'Next.js': 'siNextdotjs',
   'Node.js': 'siNodedotjs',
@@ -174,6 +178,13 @@ const STACK_ICONS = {
   Instagram: 'siInstagram',
   LinkedIn: 'siLinkedin',
   GitHubLink: 'siGithub',
+};
+// Simple filled 24x24 glyphs for tools without a Simple Icons entry.
+const CUSTOM_ICONS = {
+  matplotlib:
+    '<path d="M3 3v18h18v-2H5V3zM7 13h3v5H7zm5-6h3v11h-3zm5 3h3v8h-3z" fill="currentColor"/>',
+  seaborn:
+    '<path d="M3 3v18h18v-2H5V3zm2.5 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5-4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 6a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm4-8a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" fill="currentColor"/>',
 };
 const LINK_ICONS = {
   github: 'siGithub',
@@ -352,7 +363,11 @@ class Card {
     // rule can switch it to the Arctic blue accent.
     this.raw(`<g class="ic" style="color:${color}">`);
     const icon = key ? SI[key] : null;
-    if (icon && icon.path) {
+    if (key && CUSTOM_ICONS[key]) {
+      this.raw(
+        `<g transform="translate(${r(x)} ${r(y)}) scale(${r(size / 24)})">${CUSTOM_ICONS[key]}</g>`
+      );
+    } else if (icon && icon.path) {
       this.raw(
         `<g transform="translate(${r(x)} ${r(y)}) scale(${r(size / 24)})"><path d="${icon.path}" fill="currentColor"/></g>`
       );
