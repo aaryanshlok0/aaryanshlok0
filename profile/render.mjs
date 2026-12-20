@@ -250,6 +250,8 @@ const KEYFRAMES = `
 @keyframes pulseNode{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.22);opacity:.82}}
 @keyframes edgeGlow{0%,100%{opacity:.14}50%{opacity:.34}}
 @keyframes waveShimmer{0%,100%{opacity:0}45%{opacity:.24}55%{opacity:.24}}
+@keyframes sheen{0%{transform:translateX(-220px);opacity:0}8%{opacity:.6}42%{transform:translateX(860px);opacity:.6}50%,100%{transform:translateX(860px);opacity:0}}
+@keyframes nudge{0%,100%{transform:translateX(0);opacity:.45}50%{transform:translateX(6px);opacity:1}}
 `;
 
 class Card {
@@ -1400,6 +1402,15 @@ async function cardProject(proj, index, mode) {
   const p = PAL[mode];
   const c = new Card(W, H, mode, 11000, `Project: ${proj.name}`, { sample: Boolean(proj.isSample) });
   const base = 160 + index * 120;
+  // Slow light sheen that sweeps across the card once per cycle.
+  c.defs.push(
+    `<linearGradient id="sheenGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p.text}" stop-opacity="0"/><stop offset=".5" stop-color="${p.text}" stop-opacity=".14"/><stop offset="1" stop-color="${p.text}" stop-opacity="0"/></linearGradient>` +
+      `<clipPath id="cardClip"><rect x="0.75" y="0.75" width="${W - 1.5}" height="${H - 1.5}" rx="24"/></clipPath>`
+  );
+  c.extraCss += `.sheen{animation:sheen 9000ms linear infinite;animation-delay:${index * 700}ms}`;
+  c.raw(
+    `<g clip-path="url(#cardClip)"><g transform="skewX(-18)"><rect class="sheen" x="0" y="-40" width="150" height="${H + 80}" fill="url(#sheenGrad)" opacity="0"/></g></g>`
+  );
   c.sampleBadge(594, 32);
   c.raw(`<circle class="pulseNode" style="--d:${index * 260}ms" cx="23" cy="52" r="3" fill="${p.accent}" opacity="0.9"/>`);
   c.text(36, 60, proj.name, { size: 24, weight: 700, fill: p.text, cls: 'fade', d: base });
@@ -1429,6 +1440,7 @@ async function cardProject(proj, index, mode) {
     c.open(`class="fade" style="--d:${base + 290}ms"`);
     c.rect(x, 138, 58, 24, { rx: 12, fill: 'none', stroke: p.accent });
     c.text(x + 11, 155, 'demo', { size: 12, weight: 700, fill: p.accent });
+    c.raw(`<circle class="pulseNode" style="--d:${base + 300}ms" cx="${r(x + 52)}" cy="${r(142)}" r="2.2" fill="${p.accent}" opacity="0.9"/>`);
     c.close();
   }
   return c.build();
@@ -1445,22 +1457,27 @@ function linkList() {
 }
 
 async function cardLink(link, index, mode) {
-  const W = 300;
-  const H = 84;
+  const W = 640;
+  const H = 132;
   const p = PAL[mode];
   const c = new Card(W, H, mode, 10000, `Link: ${link.label}`);
   c.open(`class="fade btn" style="--d:${100 + index * 160}ms"`);
   const color = p.icon;
   if (link.key === 'email') {
     c.raw(
-      `<g class="ic" style="color:${color}"><g transform="translate(26 28)" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="22" height="17" rx="3"/><path d="M2 6l10 8 10-8"/></g></g>`
+      `<g class="ic" style="color:${color}"><g transform="translate(42 42) scale(1.5)" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="22" height="17" rx="3"/><path d="M2 6l10 8 10-8"/></g></g>`
     );
   } else {
-    c.icon(LINK_ICONS[link.key], link.label, 26, 29, 26, color);
+    c.icon(LINK_ICONS[link.key], link.label, 40, 44, 38, color);
   }
-  c.extraCss += `.btn:hover .ic{color:${p.iconHover};filter:drop-shadow(0 0 6px ${p.glow})}`;
-  c.text(66, 49, link.label, { size: 17, weight: 700, fill: p.text });
-  c.raw(`<circle class="pulseNode" style="--d:${index * 260}ms" cx="272" cy="42" r="3" fill="${p.accent}" opacity="0.85"/>`);
+  c.extraCss +=
+    `.btn:hover .ic{color:${p.iconHover};filter:drop-shadow(0 0 6px ${p.glow})}` +
+    `.arrow{animation:nudge 1900ms ease-in-out infinite;animation-delay:var(--d,0ms)}`;
+  c.text(104, 77, link.label, { size: 26, weight: 700, fill: p.text });
+  c.raw(
+    `<g class="arrow" style="--d:${index * 180}ms"><path d="M562 66h30m-11-10l11 10-11 10" fill="none" stroke="${p.secondary}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></g>`
+  );
+  c.raw(`<circle class="pulseNode" style="--d:${index * 260}ms" cx="608" cy="34" r="3.4" fill="${p.accent}" opacity="0.85"/>`);
   c.close();
   return c.build();
 }
@@ -1594,17 +1611,16 @@ function buildReadme(data) {
     `<a href="https://github.com/${esc(cpRepo)}">${picture('cp', 'Codeforces stats from cpp-journey: rating, maximum rating, solved count, contests and recent verdicts', '100%')}</a>`
   );
   h('GitHub activity');
-  p(
-    `${picture('stats', 'GitHub stats as towers of blocks: commits, pull requests and issues for the past 12 months, plus all-time stars, repos and followers', '49%')}${picture('languages', 'Languages: 100 squares, each square is 1% of the language bytes in my public repositories', '49%')}`
-  );
+  p(picture('stats', 'GitHub stats as towers of blocks: commits, pull requests and issues for the past 12 months, plus all-time stars, repos and followers', '100%'));
+  p(picture('languages', 'Languages: 100 squares, each square is 1% of the language bytes in my public repositories', '100%'));
   p(picture('streak', 'My GitHub contributions for the past 12 months with the longest and current streak', '100%'));
   h('Featured projects');
   p(picture('projects-heading', `Featured projects (${data.projects.length} repositories)`, '100%'));
   const projHtml = data.projects.slice(0, 4).map((proj, i) => {
     const alt = `${proj.name}: ${proj.description || 'project on GitHub'} (${proj.language || 'code'}, ${proj.stars} stars)`;
-    return `<a href="${esc(proj.url)}">${picture(`project-${i + 1}`, alt, '49%')}</a>`;
+    return `<a href="${esc(proj.url)}">${picture(`project-${i + 1}`, alt, '100%')}</a>`;
   });
-  for (let i = 0; i < projHtml.length; i += 2) p(projHtml.slice(i, i + 2).join(''));
+  for (const item of projHtml) p(item);
   for (const proj of data.projects.slice(0, 4)) {
     const desc = proj.description || 'No description on GitHub yet.';
     const meta = [proj.language, `${proj.stars} stars`].filter(Boolean).join(' · ');
@@ -1615,7 +1631,7 @@ function buildReadme(data) {
   h('Connect');
   const links = linkList();
   if (links.length) {
-    p(links.map((l) => `<a href="${esc(l.url)}">${picture(`link-${l.key}`, `Connect on ${l.label}`, '23%')}</a>`).join(''));
+    for (const l of links) p(`<a href="${esc(l.url)}">${picture(`link-${l.key}`, `Connect on ${l.label}`, '100%')}</a>`);
     lines.push(links.map((l) => `[${l.label}](${l.url})`).join(' · '), '');
   }
   p(picture('footer', 'git push origin main, a progress bar of squares, then Everything up-to-date', '100%'));
@@ -1638,13 +1654,8 @@ body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;backgrou
 .section.light .label{color:#656D76}
 .section.dark .label{color:#8B949E}
 .md{width:880px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:10px}
-.md img{display:block;height:auto;max-width:100%}
-.row{display:flex;width:100%;gap:1%;justify-content:center;flex-wrap:wrap}
-.row img,.row a{width:49%}
-.row a img{width:100%}
-.links{display:flex;width:100%;gap:1.6%;justify-content:center}
-.links a{width:23%}
-.links img{width:100%}
+.md > a{display:block;width:100%}
+.md img{display:block;width:100%;height:auto;max-width:100%}
 `;
   const rowDate = new Date().toISOString().slice(0, 10);
   // Build the rows in the same layout as README, with explicit mode images.
@@ -1657,17 +1668,16 @@ body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;backgrou
     parts.push(img('header', mode));
     parts.push(img('about', mode));
     const cpRepo = cfg.cpRepo || `${cfg.username}/cpp-journey`;
-    parts.push(`<a href="https://github.com/${esc(cpRepo)}" style="width:100%">${img('cp', mode)}</a>`);
-    parts.push(`<div class="row">${img('stats', mode)}${img('languages', mode)}</div>`);
+    parts.push(`<a href="https://github.com/${esc(cpRepo)}">${img('cp', mode)}</a>`);
+    parts.push(img('stats', mode));
+    parts.push(img('languages', mode));
     parts.push(img('streak', mode));
     parts.push(img('stack', mode));
     parts.push(img('projects-heading', mode));
     const projs = data.projects.slice(0, 4);
-    for (let i = 0; i < projs.length; i += 2) {
-      parts.push(`<div class="row">${projImg(i, mode)}${i + 1 < projs.length ? projImg(i + 1, mode) : ''}</div>`);
-    }
+    for (let i = 0; i < projs.length; i++) parts.push(projImg(i, mode));
     if (links.length) {
-      parts.push(`<div class="links">${links.map((l) => `<a href="${esc(l.url)}">${img(`link-${l.key}`, mode)}</a>`).join('')}</div>`);
+      for (const l of links) parts.push(`<a href="${esc(l.url)}">${img(`link-${l.key}`, mode)}</a>`);
     }
     parts.push(img('footer', mode));
     return parts.join('\n');
