@@ -44,7 +44,7 @@ const expected = [
   'projects-heading',
   ...gh.projects.slice(0, 4).map((_, i) => `project-${i + 1}`),
   'link-github',
-  'link-email',
+  'link-linkedin',
   'footer',
 ];
 for (const name of expected) {
