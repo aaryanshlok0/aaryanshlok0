@@ -1617,7 +1617,8 @@ function buildReadme(data) {
   lines.push(`**Currently exploring:** ${cfg.intro.exploring}`, '');
   h('Stack');
   lines.push(`- **Used in projects:** ${used.join(', ')}`);
-  lines.push(`- **Currently learning:** ${learning.join(', ')}`, '');
+  if (learning.length) lines.push(`- **Currently learning:** ${learning.join(', ')}`);
+  lines.push('');
   p(picture('stack', 'Tech stack tiles: technologies used in projects and technologies currently being learned', '100%'));
   h('Recent commits');
   p(picture('about', 'Recent real git commits from my profile repository with short SHA, message, date and HEAD marker', '100%'));

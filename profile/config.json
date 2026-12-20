@@ -13,24 +13,8 @@
     "exploring": "I am currently learning React, Node.js, and backend APIs with Express and MongoDB."
   },
   "stack": {
-    "used": [
-      "Python",
-      "JavaScript",
-      "TypeScript",
-      "C++",
-      "NumPy",
-      "Pandas",
-      "Matplotlib",
-      "Seaborn",
-      "Next.js",
-      "Vite",
-      "HTML5",
-      "CSS",
-      "Git",
-      "GitHub",
-      "Linux"
-    ],
-    "learning": ["React", "Node.js", "Express", "MongoDB", "Tailwind CSS"]
+    "used": ["Python", "C++", "NumPy", "Pandas", "Matplotlib", "Seaborn", "Git"],
+    "learning": []
   },
   "currentlyWorkingOn": [
     "Building FloodRescue in FloodMap",

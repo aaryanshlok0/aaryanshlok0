@@ -10,8 +10,7 @@ I am Aaryan Shlok, a full stack developer from Delhi, India. I build web apps an
 
 ### Stack
 
-- **Used in projects:** Python, JavaScript, TypeScript, C++, NumPy, Pandas, Matplotlib, Seaborn, Next.js, Vite, HTML5, CSS, Git, GitHub, Linux
-- **Currently learning:** React, Node.js, Express, MongoDB, Tailwind CSS
+- **Used in projects:** Python, C++, NumPy, Pandas, Matplotlib, Seaborn, Git
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/stack-light.svg" /><img src="profile/cards/stack-light.svg" alt="Tech stack tiles: technologies used in projects and technologies currently being learned" width="100%" /></picture></p>
 
