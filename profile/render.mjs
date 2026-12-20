@@ -1024,7 +1024,7 @@ async function cardCp(cp, mode) {
   const c = new Card(W, H, mode, 11500, 'Competitive programming stats from the Codeforces API and cpp-journey', { sample: cp.isSample });
   c.title('cp stats');
   c.sampleBadge();
-    c.text(146, 56, `codeforces @${cp.handle || cfg.codeforcesHandle} · source: ${cp.source || 'Codeforces API'} · ${cp.pipeline || 'cpp-journey'}`, { size: 14, fill: p.sub });
+  c.text(146, 56, `codeforces @${cp.handle || cfg.codeforcesHandle} · source: ${cp.source || 'Codeforces API'} · ${cp.pipeline || 'cpp-journey'}`, { size: 14, fill: p.sub });
   if (!cp.isSample) {
     const ut = `Updated ${fmtStamp(cp.fetchedAt)}`;
     const bw = ut.length * 8.2 + 28;
