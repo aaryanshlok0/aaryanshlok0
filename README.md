@@ -16,17 +16,17 @@ I am Aaryan Shlok, a Python and C++ developer from Delhi, India. I build web app
 
 ### Recent commits
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/v/about-dark.257a2766.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/v/about-light.be097e4e.svg" /><img src="profile/cards/v/about-light.be097e4e.svg" alt="Recent real git commits from my profile repository with short SHA, message, date and HEAD marker" width="100%" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/v/about-dark.6817b27b.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/v/about-light.4eec6a2e.svg" /><img src="profile/cards/v/about-light.4eec6a2e.svg" alt="Recent real git commits from my profile repository with short SHA, message, date and HEAD marker" width="100%" /></picture></p>
 
 ### Competitive programming
 
-<p align="center"><a href="https://github.com/aaryanshlok0/cpp-journey"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/v/cp-dark.950c3bea.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/v/cp-light.93c0bb2b.svg" /><img src="profile/cards/v/cp-light.93c0bb2b.svg" alt="Codeforces stats from cpp-journey: rating, maximum rating, solved count, contests and recent verdicts" width="100%" /></picture></a></p>
+<p align="center"><a href="https://github.com/aaryanshlok0/cpp-journey"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/v/cp-dark.0462ceeb.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/v/cp-light.99e4ef1a.svg" /><img src="profile/cards/v/cp-light.99e4ef1a.svg" alt="Codeforces stats from cpp-journey: rating, maximum rating, solved count, contests and recent verdicts" width="100%" /></picture></a></p>
 
 ### GitHub activity
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/v/stats-dark.96fc7aaa.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/v/stats-light.4300231f.svg" /><img src="profile/cards/v/stats-light.4300231f.svg" alt="GitHub stats as towers of blocks: commits, pull requests and issues for the past 12 months, plus all-time stars, repos and followers" width="49%" /></picture><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/v/languages-dark.240f9b69.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/v/languages-light.e5b47bf6.svg" /><img src="profile/cards/v/languages-light.e5b47bf6.svg" alt="Languages: 100 squares, each square is 1% of the language bytes in my public repositories" width="49%" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/v/stats-dark.58e303d6.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/v/stats-light.dff56d6e.svg" /><img src="profile/cards/v/stats-light.dff56d6e.svg" alt="GitHub stats as towers of blocks: commits, pull requests and issues for the past 12 months, plus all-time stars, repos and followers" width="49%" /></picture><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/v/languages-dark.72616411.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/v/languages-light.1228d7bf.svg" /><img src="profile/cards/v/languages-light.1228d7bf.svg" alt="Languages: 100 squares, each square is 1% of the language bytes in my public repositories" width="49%" /></picture></p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/v/streak-dark.a7cd7ec0.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/v/streak-light.912f06e1.svg" /><img src="profile/cards/v/streak-light.912f06e1.svg" alt="My GitHub contributions for the past 12 months with the longest and current streak" width="100%" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/v/streak-dark.a7c87e0c.svg" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/v/streak-light.58ac5e11.svg" /><img src="profile/cards/v/streak-light.58ac5e11.svg" alt="My GitHub contributions for the past 12 months with the longest and current streak" width="100%" /></picture></p>
 
 ### Featured projects
 
