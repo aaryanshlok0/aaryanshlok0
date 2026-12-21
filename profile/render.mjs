@@ -272,7 +272,7 @@ class Card {
     this.h = h;
     this.mode = mode;
     this.p = PAL[mode];
-    this.dur = dur;
+    this.dur = Math.round(dur * 0.8);
     this.label = label;
     this.sample = sample;
     this.parts = [];
@@ -419,11 +419,11 @@ async function cardCss(chars, dur, extra) {
   return (
     faces +
     `text{font-family:'JBMono','JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace}` +
-    `.sq,.fade,.drop,.flip{transform-box:fill-box;transform-origin:center;animation-duration:${dur}ms;animation-timing-function:linear;animation-iteration-count:infinite;animation-fill-mode:backwards;animation-delay:var(--d,0ms)}` +
+    `.sq,.fade,.drop,.flip{transform-box:fill-box;transform-origin:center;animation-duration:${dur}ms;animation-timing-function:linear;animation-iteration-count:infinite;animation-fill-mode:backwards;animation-delay:calc(var(--d,0ms)*0.8)}` +
     `.sq{animation-name:pop}.fade{animation-name:fade}.drop{animation-name:drop}.flip{animation-name:flip}` +
-    `.cur{animation:blink 900ms steps(1,end) infinite}` +
-    `.pulseNode{transform-box:fill-box;transform-origin:center;animation:pulseNode 1800ms ease-in-out infinite;animation-delay:var(--d,0ms)}` +
-    `.cardGlow{animation:edgeGlow 5200ms ease-in-out infinite}` +
+    `.cur{animation:blink 720ms steps(1,end) infinite}` +
+    `.pulseNode{transform-box:fill-box;transform-origin:center;animation:pulseNode 1440ms ease-in-out infinite;animation-delay:calc(var(--d,0ms)*0.8)}` +
+    `.cardGlow{animation:edgeGlow 4160ms ease-in-out infinite}` +
     KEYFRAMES +
     extra +
     `@media (prefers-reduced-motion:reduce){.cardGlow{animation:none!important}}`
@@ -765,7 +765,7 @@ async function cardHeader(mode, av) {
   );
   c.extraCss +=
     `@keyframes portraitSweep{0%{transform:translateX(-120px);opacity:0}8%{opacity:.85}74%{transform:translateX(${portraitW + 40}px);opacity:.85}82%,100%{transform:translateX(${portraitW + 40}px);opacity:0}}` +
-    `.portraitSweep{animation:portraitSweep 6200ms linear infinite}`;
+    `.portraitSweep{animation:portraitSweep 4960ms linear infinite}`;
   c.raw(
     `<g clip-path="url(#portraitClip)"><rect class="portraitSweep" x="${ax}" y="${ay}" width="110" height="${portraitW}" fill="url(#portraitSweepGrad)" opacity="0"/></g>`
   );
@@ -843,10 +843,10 @@ async function cardHeader(mode, av) {
 
   // Pac-Man path: snake across both name lines. Line 1 ends on the right;
   // line 2 starts on the right, so it reverses with no jump across the grid.
-  const pacStart = 900;
-  const colStepMs = 15;
-  const rowDropMs = 70;
-  const rowGapMs = 28;
+  const pacStart = 720;
+  const colStepMs = 12;
+  const rowDropMs = 56;
+  const rowGapMs = 22;
   const sweepStartCol = padCols - 2;
   const sweepEndCol = padCols + maxCols + 2;
   const segs = [];
@@ -869,11 +869,11 @@ async function cardHeader(mode, av) {
     }
   }
   const eatEndT = segs[segs.length - 1].t1;
-  const respawnStartT = eatEndT + 180;
+  const respawnStartT = eatEndT + 144;
   const pct = (ms) => Math.max(0, Math.min(100, (ms / c.dur) * 100)).toFixed(3) + '%';
   const pacX = (col) => col * gstep + cellSize / 2;
   const pacY = (row) => row * gstep + cellSize / 2;
-  const maxStagger = (rows - 1 - padRows) * 8 + (cols - 1 - padCols) * 10;
+  const maxStagger = (rows - 1 - padRows) * 6 + (cols - 1 - padCols) * 8;
   if (respawnStartT + maxStagger + 260 > c.dur - 120) fail('Header animation timing overflows the loop');
 
   // Pac-Man position and facing: moves row by row, drops to the next row, exits after the last row.
@@ -881,8 +881,8 @@ async function cardHeader(mode, av) {
   const first = segs[0];
   const firstSx = first.ltr ? 1 : -1;
   pmStops.push(`0%{transform:translate(${r(pacX(first.cStart))}px,${r(pacY(first.row))}px) scaleX(${firstSx});opacity:0}`);
-  pmStops.push(`${pct(pacStart - 140)}{transform:translate(${r(pacX(first.cStart))}px,${r(pacY(first.row))}px) scaleX(${firstSx});opacity:0}`);
-  pmStops.push(`${pct(pacStart - 10)}{transform:translate(${r(pacX(first.cStart))}px,${r(pacY(first.row))}px) scaleX(${firstSx});opacity:1}`);
+  pmStops.push(`${pct(pacStart - 112)}{transform:translate(${r(pacX(first.cStart))}px,${r(pacY(first.row))}px) scaleX(${firstSx});opacity:0}`);
+  pmStops.push(`${pct(pacStart - 8)}{transform:translate(${r(pacX(first.cStart))}px,${r(pacY(first.row))}px) scaleX(${firstSx});opacity:1}`);
   segs.forEach((seg) => {
     const sx = seg.ltr ? 1 : -1;
     pmStops.push(`${pct(seg.t0)}{transform:translate(${r(pacX(seg.cStart))}px,${r(pacY(seg.row))}px) scaleX(${sx});opacity:1}`);
@@ -891,16 +891,16 @@ async function cardHeader(mode, av) {
   const last = segs[segs.length - 1];
   const lsx = last.ltr ? 1 : -1;
   const exitCol = last.ltr ? sweepEndCol + 3 : sweepStartCol - 3;
-  pmStops.push(`${pct(eatEndT + 110)}{transform:translate(${r(pacX(exitCol))}px,${r(pacY(last.row))}px) scaleX(${lsx});opacity:1}`);
-  pmStops.push(`${pct(eatEndT + 220)}{transform:translate(${r(pacX(exitCol))}px,${r(pacY(last.row))}px) scaleX(${lsx});opacity:0}`);
+  pmStops.push(`${pct(eatEndT + 88)}{transform:translate(${r(pacX(exitCol))}px,${r(pacY(last.row))}px) scaleX(${lsx});opacity:1}`);
+  pmStops.push(`${pct(eatEndT + 176)}{transform:translate(${r(pacX(exitCol))}px,${r(pacY(last.row))}px) scaleX(${lsx});opacity:0}`);
   pmStops.push(`100%{transform:translate(${r(pacX(exitCol))}px,${r(pacY(last.row))}px) scaleX(${lsx});opacity:0}`);
   c.extraCss +=
     `@keyframes pacMove{${pmStops.join('')}}` +
     `@keyframes jawTop{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-34deg)}}` +
     `@keyframes jawBot{0%,100%{transform:rotate(0deg)}50%{transform:rotate(34deg)}}` +
     `.pacMove{animation:pacMove ${c.dur}ms linear infinite;opacity:0}` +
-    `.jawTop{transform-origin:0 0;animation:jawTop 175ms ease-in-out infinite}` +
-    `.jawBot{transform-origin:0 0;animation:jawBot 175ms ease-in-out infinite}`;
+    `.jawTop{transform-origin:0 0;animation:jawTop 140ms ease-in-out infinite}` +
+    `.jawBot{transform-origin:0 0;animation:jawBot 140ms ease-in-out infinite}`;
 
   // Letter squares: visible, disappear exactly when Pac-Man reaches them, then respawn.
   let keyCss = '';
@@ -908,15 +908,15 @@ async function cardHeader(mode, av) {
     const seg = segByRow.get(row);
     if (!seg) fail('Header: letter row missing from the Pac-Man path');
     const eatMs = seg.t0 + Math.abs(col - seg.cStart) * colStepMs;
-    const respMs = respawnStartT + (row - padRows) * 8 + Math.max(0, col - padCols) * 10;
+    const respMs = respawnStartT + (row - padRows) * 6 + Math.max(0, col - padCols) * 8;
     const id = `e${row}c${col}`;
     keyCss +=
       `@keyframes ${id}{` +
       `0%{opacity:1;transform:scale(1)}` +
-      `${pct(Math.max(1, eatMs - 24))}{opacity:1;transform:scale(1)}` +
+      `${pct(Math.max(1, eatMs - 19))}{opacity:1;transform:scale(1)}` +
       `${pct(eatMs)}{opacity:0;transform:scale(.15)}` +
       `${pct(respMs)}{opacity:0;transform:scale(.15)}` +
-      `${pct(respMs + 130)}{opacity:1;transform:scale(1.12)}` +
+      `${pct(respMs + 104)}{opacity:1;transform:scale(1.12)}` +
       `${pct(respMs + 230)}{opacity:1;transform:scale(1)}` +
       `100%{opacity:1;transform:scale(1)}}` +
       `.${id}{transform-box:fill-box;transform-origin:center;animation:${id} ${c.dur}ms linear infinite}`;
@@ -1011,7 +1011,7 @@ async function cardAbout(data, mode) {
   const packetTravel = (commits.length - 1) * rowH + 28;
   c.extraCss +=
     `@keyframes branchTravel{0%{transform:translateY(0);opacity:0}8%{opacity:1}88%{opacity:1}100%{transform:translateY(${packetTravel}px);opacity:0}}` +
-    `.branchPacket{animation:branchTravel 4200ms linear infinite}`;
+    `.branchPacket{animation:branchTravel 3360ms linear infinite}`;
   c.raw(`<rect class="branchPacket" x="${nodeX + 9}" y="${startY - 14}" width="6" height="6" rx="1.5" fill="${p.cyan}" opacity="0"/>`);
   commits.forEach((commit, i) => {
     const y = startY + i * rowH;
@@ -1230,7 +1230,7 @@ async function cardStats(data, mode) {
   // A small comet with a short trail hops across the tower caps, like the streak card.
   if (towers.length >= 2) {
     const n = towers.length;
-    const dur = 7200;
+    const dur = 5760;
     const seg = 100 / n;
     const tf = (t) => `translate(${r(t.x)}px,${r(t.y)}px)`;
     let stops = `0%{transform:${tf(towers[0])};opacity:0}`;
@@ -1250,7 +1250,7 @@ async function cardStats(data, mode) {
     c.extraCss +=
       `@keyframes statsSpark{${stops}}` +
       `.statsSpark{animation:statsSpark ${dur}ms linear infinite;opacity:0}` +
-      `.statsSparkCore{transform-box:fill-box;transform-origin:center;animation:pulseNode 900ms ease-in-out infinite}`;
+      `.statsSparkCore{transform-box:fill-box;transform-origin:center;animation:pulseNode 720ms ease-in-out infinite}`;
     c.raw(
       `<g class="statsSpark"><circle r="7" fill="${p.cyan}" opacity="0.2" filter="url(#sparkGlow)"/><circle class="statsSparkCore" r="2.6" fill="${p.text}"/></g>` +
         `<g class="statsSpark" style="animation-delay:-110ms"><circle r="1.8" fill="${p.cyan}" opacity="0.5"/></g>` +
@@ -1293,7 +1293,7 @@ async function cardLanguages(data, mode) {
       `<rect class="langWave" x="${r(x0 + col * gstep + 2)}" y="${r(y0 + row * gstep + 2)}" width="${cell - 4}" height="${cell - 4}" rx="3" fill="${p.cyan}" opacity="0" style="--d:${(col + row) * 70}ms"/>`
     );
   });
-  c.extraCss += `.langWave{animation:waveShimmer 4600ms ease-in-out infinite;animation-delay:var(--d,0ms)}`;
+  c.extraCss += `.langWave{animation:waveShimmer 3680ms ease-in-out infinite;animation-delay:calc(var(--d,0ms)*0.8)}`;
   const legendX = 336;
   shares.slice(0, 7).forEach((s, i) => {
     const y = 108 + i * 32;
@@ -1368,13 +1368,13 @@ async function cardStreak(data, mode) {
   );
   c.extraCss +=
     `@keyframes streakScan{0%{transform:translateX(0);opacity:0}6%{opacity:.5}68%{transform:translateX(${gridW - 34}px);opacity:.5}78%,100%{transform:translateX(${gridW - 34}px);opacity:0}}` +
-    `.streakScan{animation:streakScan 7000ms linear infinite}`;
+    `.streakScan{animation:streakScan 5600ms linear infinite}`;
   c.raw(`<rect class="streakScan" x="${x0}" y="${y0 - 4}" width="34" height="${gridH + 8}" fill="url(#streakSweep)" opacity="0"/>`);
 
   // A glowing comet hops from day to day along the longest streak, with a short trail.
   if (longestCells.length >= 2) {
     const n = longestCells.length;
-    const dur = Math.min(11000, Math.max(5000, n * 260));
+    const dur = Math.min(8800, Math.max(4000, Math.round(n * 260 * 0.8)));
     const seg = 100 / n;
     const pos = (cel) => [r(x0 + cel.wi * gstep + cell / 2), r(y0 + cel.di * gstep + cell / 2)];
     const tf = (cel) => {
@@ -1398,7 +1398,7 @@ async function cardStreak(data, mode) {
     c.extraCss +=
       `@keyframes streakSpark{${stops}}` +
       `.streakSpark{animation:streakSpark ${dur}ms linear infinite;opacity:0}` +
-      `.streakSparkCore{transform-box:fill-box;transform-origin:center;animation:pulseNode 900ms ease-in-out infinite}`;
+      `.streakSparkCore{transform-box:fill-box;transform-origin:center;animation:pulseNode 720ms ease-in-out infinite}`;
     c.raw(
       `<g class="streakSpark"><circle r="8" fill="${p.cyan}" opacity="0.22" filter="url(#sparkGlow)"/><circle class="streakSparkCore" r="3" fill="${p.text}"/></g>` +
         `<g class="streakSpark" style="animation-delay:-110ms"><circle r="2" fill="${p.cyan}" opacity="0.55"/></g>` +
@@ -1506,7 +1506,7 @@ async function cardProject(proj, index, mode) {
     `<linearGradient id="sheenGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p.text}" stop-opacity="0"/><stop offset=".5" stop-color="${p.text}" stop-opacity=".14"/><stop offset="1" stop-color="${p.text}" stop-opacity="0"/></linearGradient>` +
       `<clipPath id="cardClip"><rect x="0.75" y="0.75" width="${W - 1.5}" height="${H - 1.5}" rx="24"/></clipPath>`
   );
-  c.extraCss += `.sheen{animation:sheen 9000ms linear infinite;animation-delay:${index * 700}ms}`;
+  c.extraCss += `.sheen{animation:sheen 7200ms linear infinite;animation-delay:${Math.round(index * 700 * 0.8)}ms}`;
   c.raw(
     `<g clip-path="url(#cardClip)"><g transform="skewX(-18)"><rect class="sheen" x="0" y="-40" width="150" height="${H + 80}" fill="url(#sheenGrad)" opacity="0"/></g></g>`
   );
@@ -1571,7 +1571,7 @@ async function cardLink(link, index, mode) {
   }
   c.extraCss +=
     `.btn:hover .ic{color:${p.iconHover};filter:drop-shadow(0 0 6px ${p.glow})}` +
-    `.arrow{animation:nudge 1900ms ease-in-out infinite;animation-delay:var(--d,0ms)}`;
+    `.arrow{animation:nudge 1520ms ease-in-out infinite;animation-delay:calc(var(--d,0ms)*0.8)}`;
   c.text(104, 77, link.label, { size: 26, weight: 700, fill: p.text });
   c.raw(
     `<g class="arrow" style="--d:${index * 180}ms"><path d="M562 66h30m-11-10l11 10-11 10" fill="none" stroke="${p.secondary}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></g>`
